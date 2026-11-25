@@ -837,7 +837,7 @@ export default function HomeScreen() {
       seller: ownerName,
       createdAt: String(item.created_at).slice(0, 10),
       publishedAt: item.created_at,
-      tag: item.status === "moderation" ? "На проверке" : item.status === "archived" ? "Снято с продажи" : "Активно",
+      tag: item.status === "moderation" ? "На проверке" : item.status === "archived" ? "Снято с публикации" : "Активно",
       isSiteListing: true,
       ownerId: item.owner_id,
       listingStatus: item.status,
@@ -2898,10 +2898,10 @@ export default function HomeScreen() {
                 <View style={styles.statsRow}><View style={styles.statCard}><Text style={styles.statValue}>{myListings.filter((item) => item.listingStatus === "active").length}</Text><Text style={styles.statLabel}>активных</Text></View><View style={styles.statCard}><Text style={styles.statValue}>{myListings.filter((item) => item.listingStatus === "moderation").length}</Text><Text style={styles.statLabel}>на проверке</Text></View><View style={styles.statCard}><Text style={styles.statValue}>{chatThreads.filter(thread=>myListings.some(listing=>listing.id===thread.listingId)).length}</Text><Text style={styles.statLabel}>диалогов</Text></View></View>
                 {myListings.length === 0 ? <Text style={styles.managementHint}>Ты пока не размещал объявлений.</Text> : myListings.map((listing) => <View key={listing.id} style={[styles.managementCard, styles.managementOwnCard]}>
                   <Pressable onPress={() => setPromotionListing(value => value === listing.id ? null : listing.id)} style={styles.managementListingInfo}><Text style={styles.managementPlate}>{listing.value}</Text><Text style={styles.managementMeta}>{listing.region} · {listing.price}</Text><Text style={styles.managementStatus}>{listing.tag}</Text><Text style={styles.managementMeta}>Продавец: {listingSellerName(listing,currentUserId,profileName)}</Text><Text style={styles.managementHint}>Нажми на номер для выделения</Text>
-                    {listing.listingStatus === "active" && !!listing.featuredUntil && new Date(listing.featuredUntil).getTime() > Date.now() && <Text style={styles.managementStatus}>🔥 В горячих предложениях · {new Date(listing.featuredUntil).getFullYear() >= 9999 ? "до продажи" : `до ${new Date(listing.featuredUntil).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`}</Text>}
+                    {listing.listingStatus === "active" && !!listing.featuredUntil && new Date(listing.featuredUntil).getTime() > Date.now() && <Text style={styles.managementStatus}>🔥 В горячих предложениях · {new Date(listing.featuredUntil).getFullYear() >= 9999 ? "пока объявление активно" : `до ${new Date(listing.featuredUntil).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`}</Text>}
                     {promotionListing === listing.id && listing.listingStatus === "active" && <View>
                       <Pressable disabled={promotionBusy || promotionBalance.highlights < 1} onPress={() => { void applyPromotion(listing, "highlight"); }} style={styles.managementButton}><Text style={styles.managementButtonText}>Выделить в горячие предложения · 48 ч. ({promotionBalance.highlights})</Text></Pressable>
-                      <Pressable disabled={promotionBusy || promotionBalance.hot < 1} onPress={() => { void applyPromotion(listing, "hot"); }} style={styles.managementButton}><Text style={styles.managementButtonText}>В горячие до продажи ({promotionBalance.hot})</Text></Pressable>
+                      <Pressable disabled={promotionBusy || promotionBalance.hot < 1} onPress={() => { void applyPromotion(listing, "hot"); }} style={styles.managementButton}><Text style={styles.managementButtonText}>В горячие бессрочно ({promotionBalance.hot})</Text></Pressable>
                     </View>}
                     {promotionListing === listing.id && listing.listingStatus !== "active" && <Text style={styles.managementHint}>Размещение доступно после одобрения объявления.</Text>}
                   </Pressable>

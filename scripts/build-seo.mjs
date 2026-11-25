@@ -61,7 +61,7 @@ if (!/<title[\s>]/i.test(home)) {
   home = home.replace('</head>', '<title>Красивые номера на авто, мото и прицепы — ЗаНомером</title>\n</head>');
 }
 if (!/<meta\s+[^>]*name=["']description["']/i.test(home)) {
-  home = home.replace('</head>', '<meta name="description" content="Каталог объявлений о продаже красивых автомобильных номеров. Подбор по буквам, цифрам, региону и цене.">\n</head>');
+  home = home.replace('</head>', '<meta name="description" content="Поиск красивых автомобильных номеров по буквам, цифрам, региону и цене. Размещайте свои объявления на ЗаНомером.">\n</head>');
 }
 if (pages.some(page => !home.includes(`href="${pagePath(page)}"`))) {
   const navigation = `<noscript><nav aria-label="Разделы каталога"><ul>${pages.map(page => `<li>${link(page)}</li>`).join('')}</ul></nav></noscript>`;
