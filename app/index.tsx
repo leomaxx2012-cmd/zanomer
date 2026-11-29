@@ -2208,7 +2208,8 @@ export default function HomeScreen() {
   const compactRegion = compactSearchRegions(regionGroups, selectedRegionCodes);
   const selectedRegionLabel = region === "Все" ? "—" : compactRegion.codes;
   const desktopCatalog = false;
-  const gridCards = wideListingCards && !similarFiltersOpen;
+  const desktopWebCards = wideListingCards && Platform.OS === "web";
+  const gridCards = wideListingCards && (desktopWebCards || !similarFiltersOpen);
   const editingListing = activeTab === "sell" && addOpen;
   function selectPickerPosition(position: PlatePosition) {
     if (editingListing) { setListingPicker(position.section); setListingCharacterIndex(position.index); }
@@ -3291,6 +3292,11 @@ export default function HomeScreen() {
           const price = <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[styles.offerPrice, wideListingCards && styles.offerPriceDesktop, item.price.length > 11 && styles.offerPriceLong, styles.offerPriceInRow]}>{item.price}</Text>;
           const ownerChat = hasOwnerChat ? <Pressable accessibilityRole="button" accessibilityLabel={`Личный чат по объявлению ${item.value}`} onPress={() => void openListingChats(item)} style={[styles.cardAction, styles.offerOwnerChat]}><Text numberOfLines={1} style={styles.cardActionText}>Личный чат</Text></Pressable> : null;
           const expandButton = <Pressable accessibilityRole="button" accessibilityLabel={`${expanded ? "Свернуть" : "Раскрыть"} объявление ${item.value}, ${item.region}`} accessibilityState={{ expanded }} onPress={() => setExpandedListingIds(current => current.includes(item.id) ? current.filter(id => id !== item.id) : [...current, item.id])} hitSlop={4} style={[styles.offerExpand, wideListingCards && styles.offerExpandDesktop]}><Text allowFontScaling={false} style={styles.offerChevron}>{expanded ? "⌃" : "⌄"}</Text></Pressable>;
+          const plate = (
+            <Pressable accessibilityRole="button" accessibilityLabel={`Открыть объявление ${item.value}`} onPress={() => setSelectedPlate(item)} style={[styles.offerPlate, wideListingCards && !desktopWebCards && styles.offerPlateDesktop, item.vehicle === "motorcycle" && styles.offerPlateMotorcycle, compactLayout && { flex: 0, flexBasis: "auto", flexShrink: 0, width: item.vehicle === "motorcycle" ? Math.min(compactOfferPlateWidth, 160) : compactOfferPlateWidth, height: item.vehicle === "motorcycle" ? Math.min(compactOfferPlateWidth, 160) * 3 / 4 : compactOfferPlateWidth * 112 / 520, minHeight: 0 }]}>
+              <PlateFace leftLetter={item.leftLetter} digits={item.digits} rightLetters={item.rightLetters} region={item.region.split(" · ")[1] ?? ""} vehicle={item.vehicle} />
+            </Pressable>
+          );
           const isLiked = likedListingIds.includes(item.id);
           const seriesGroup = seriesGroupByListingId.get(item.id);
           const previousGroup = index > 0 ? seriesGroupByListingId.get(renderedPlates[index - 1].id) : undefined;
@@ -3304,12 +3310,12 @@ export default function HomeScreen() {
             <View style={[styles.offerShell, wideListingCards && styles.offerShellDesktop]}>
               <View style={[styles.offerRow, compactLayout && styles.offerRowCompact, wideListingCards && styles.offerRowDesktop]}>
                 {!wideListingCards && expandButton}
-                <Pressable accessibilityRole="button" accessibilityLabel={`Открыть объявление ${item.value}`} onPress={() => setSelectedPlate(item)} style={[styles.offerPlate, wideListingCards && styles.offerPlateDesktop, item.vehicle === "motorcycle" && styles.offerPlateMotorcycle, compactLayout && { flex: 0, flexBasis: "auto", flexShrink: 0, width: item.vehicle === "motorcycle" ? Math.min(compactOfferPlateWidth, 160) : compactOfferPlateWidth, height: item.vehicle === "motorcycle" ? Math.min(compactOfferPlateWidth, 160) * 3 / 4 : compactOfferPlateWidth * 112 / 520, minHeight: 0 }]}>
-                  <PlateFace leftLetter={item.leftLetter} digits={item.digits} rightLetters={item.rightLetters} region={item.region.split(" · ")[1] ?? ""} vehicle={item.vehicle} />
-                </Pressable>
+                {desktopWebCards ? (
+                  <View style={styles.desktopPlateRow}>{expandButton}{plate}</View>
+                ) : plate}
                 <View style={[styles.offerSummary, !compactLayout && styles.offerSummaryWide, wideListingCards && styles.offerSummaryDesktop, compactLayout && styles.offerSummaryCompact]}>
-                  {(wideListingCards || !hasOwnerChat) && <View style={styles.offerPriceRow}>{wideListingCards && expandButton}{price}{wideListingCards && ownerChat}</View>}
-                  {!wideListingCards && <Text allowFontScaling={false} numberOfLines={1} style={styles.offerDate}>{formatListingDate(item.publishedAt ?? item.createdAt).split(",")[0]}</Text>}
+                  {(wideListingCards || !hasOwnerChat) && <View style={styles.offerPriceRow}>{wideListingCards && !desktopWebCards && expandButton}{price}{wideListingCards && ownerChat}</View>}
+                  {(!wideListingCards || desktopWebCards) && <Text allowFontScaling={false} numberOfLines={1} style={styles.offerDate}>{formatListingDate(item.publishedAt ?? item.createdAt).split(",")[0]}</Text>}
                 </View>
               </View>
               {!wideListingCards && hasOwnerChat && <View style={[styles.offerPriceRow, styles.offerOwnerPriceRow]}>{price}{ownerChat}</View>}
@@ -4333,6 +4339,7 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   offerRow: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 12, paddingRight: 8, minHeight: 82 },
   offerRowDesktop: { width: "100%", flexDirection: "column", alignItems: "stretch", gap: 15, padding: 18 },
   offerExpand: { width: 28, flexShrink: 0, minHeight: 54, alignItems: "center", justifyContent: "center" },
+  desktopPlateRow: { width: "100%", flexDirection: "row", alignItems: "center", gap: 8 },
   offerExpandDesktop: { minHeight: 36 },
   offerChevron: { color: theme.muted, fontSize: 25, lineHeight: 30 },
   offerPlate: { flex: 1, minWidth: 0, maxWidth: 520, aspectRatio: 520 / 112, minHeight: 34, borderWidth: 0, borderColor: theme.border, borderRadius: 0, backgroundColor: "transparent", overflow: "hidden" },
