@@ -1,6 +1,7 @@
 import {siteTitle,siteDescription} from "../lib/site-metadata";
 import {ThemeProvider,useTheme} from "../components/AppTheme";
-import { Stack } from "expo-router";
+import { Stack, useGlobalSearchParams, usePathname } from "expo-router";
+import { linkedRegions } from "../lib/region-links";
 import Head from "expo-router/head";
 import { StatusBar } from "expo-status-bar";
 import VercelAnalytics from "../lib/vercel-analytics";
@@ -11,12 +12,20 @@ import { ActionMotion } from "../components/ActionMotion";
 export default function RootLayout(){return <ThemeProvider><AppLayout /></ThemeProvider>;}
 function AppLayout() {
  const {theme,mode}=useTheme();
+  const path = usePathname();
+  const { region, listing } = useGlobalSearchParams();
+  const linkedRegion = linkedRegions.find(item => item.key === region);
+  // The static home document is shared by all regions. Resolve its URL in the browser.
+  const canonical = typeof document !== "undefined" && !listing && (path === "/" || path === "/catalog")
+    ? `https://zanomerom.ru${path}${linkedRegion ? "?region=" + linkedRegion.key : ""}`
+    : undefined;
   return (
     <>
       <Head>
         <meta name="google" content="notranslate" />
         <meta httpEquiv="Content-Language" content="ru" />
         <title>{siteTitle}</title>
+        {canonical && <link rel="canonical" href={canonical} />}
         <meta name="description" content={siteDescription} />
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="ru_RU" />

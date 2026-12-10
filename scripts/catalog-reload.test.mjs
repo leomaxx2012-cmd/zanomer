@@ -34,8 +34,13 @@ test('all catalogue entry paths clear letters and digits on reload', () => {
   for (const path of ['/', '/index.html', '/catalog', '/catalog/', '/catalog.html']) {
     const { calls } = browser(path);
     assert.equal(calls.length, 1, path);
-    assert.equal(new URL(calls[0][2], 'https://zanomerom.ru').pathname, path);
+    assert.equal(new URL(calls[0][2], 'https://zanomerom.ru').pathname, path === '/index.html' ? '/' : path);
   }
+});
+
+test('direct index.html links open the home route with filters and fragment intact', () => {
+  const { calls, state } = browser('/index.html', 'navigate');
+  assert.deepEqual(calls, [[state, '', new URL('/' + query, 'https://zanomerom.ru').href.slice('https://zanomerom.ru'.length)]]);
 });
 
 test('opening shared links and browser back/forward keep the requested plate', () => {
