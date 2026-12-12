@@ -334,6 +334,22 @@ const bundledCatalog = bundledCatalogData as Plate[];
 const catalogFallback = deduplicateOffers(bundledCatalog.length > 0 ? bundledCatalog : initialPlates);
 const regionalSearchLinks = linkedRegions.filter(item => catalogFallback.some(plate => plate.region.split(" · ")[0].trim() === item.title));
 
+function ReminderProjectLinks() {
+  const styles = useThemedStyles(createStyles);
+  const [expanded, setExpanded] = useState(false);
+  return <View style={styles.reminderProjects}>
+    <Pressable accessibilityRole="button" accessibilityLabel="Другие наши проекты и YouTube"
+      accessibilityState={{ expanded }} onPress={() => setExpanded(open => !open)} style={styles.noticeToggle}>
+      <Text style={styles.noticeToggleText}>Другие наши проекты и YouTube {expanded ? "⌃" : "⌄"}</Text>
+    </Pressable>
+    {expanded && <View>
+      <Link href="https://pubmatch.vercel.app/" target="_blank" rel="noopener noreferrer" style={styles.reminderProjectLink}>PubMatch — где смотреть футбол ↗</Link>
+      <Link href="https://folio-space-ru.vercel.app/" target="_blank" rel="noopener noreferrer" style={styles.reminderProjectLink}>Фолио — создать портфолио ↗</Link>
+      <Link href="https://www.youtube.com/@%D0%97%D0%B0%D0%9D%D0%BE%D0%BC%D0%B5%D1%80%D0%BE%D0%BC" target="_blank" rel="noopener noreferrer" style={[styles.reminderProjectLink, styles.channelLink]}>Наш официальный YouTube-канал ЗаНомером</Link>
+    </View>}
+  </View>;
+}
+
 export default function HomeScreen() {
  const styles=useThemedStyles(createStyles);
  const {theme,mode,toggleTheme}=useTheme();
@@ -2855,6 +2871,7 @@ export default function HomeScreen() {
               <Text style={styles.numberPaymentNoticeTitle}>Оплата за номера через сайт не принимается</Text>
               <Text style={styles.numberPaymentNoticeText}>ЗаНомером — площадка объявлений. Условия сделки и расчёты продавец и покупатель согласуют напрямую вне сервиса.{SHOW_PAID_SERVICES && " На сайте оплачиваются только подписка и продвижение объявлений после подключения платежей."}</Text>
               <Text style={styles.numberPaymentNoticeText}>При нестабильном интернете приложение может зависать. Проверьте соединение для более быстрой и удобной работы.</Text>
+              <ReminderProjectLinks />
             </ScrollView>
           </View>
         </View>
@@ -3392,11 +3409,6 @@ export default function HomeScreen() {
       <View testID="site-footer" style={styles.siteFooter} accessibilityRole="summary">
         <Text style={[styles.siteFooterTitle,{color:theme.text}]}>ЗаНомером — поиск и размещение объявлений</Text>
         <View style={styles.siteFooterLinks}>
-          <Text style={[styles.siteFooterText,{color:theme.text}]}>Наши проекты:</Text>
-          <Link href="https://pubmatch.vercel.app/" target="_blank" style={[styles.siteFooterLink,{color:theme.text}]}>PubMatch — где смотреть футбол ↗</Link>
-          <Link href="https://folio-space-ru.vercel.app/" target="_blank" style={[styles.siteFooterLink,{color:theme.text}]}>Фолио — создать портфолио ↗</Link>
-        </View>
-        <View style={styles.siteFooterLinks}>
           {regionalSearchLinks.map(item =>
             Platform.OS === "web" ? <Link key={item.key} href={regionLink(item.title) as "/"} style={[styles.siteFooterLink,{color:theme.text}]}>Номера: {item.title}</Link> : <Pressable key={item.key} accessibilityRole="link" onPress={() => openCollection({region:item.title,regionCode:""})}><Text style={styles.siteFooterLink}>Номера: {item.title}</Text></Pressable>
           )}
@@ -3847,11 +3859,6 @@ export default function HomeScreen() {
                 <Pressable onPress={() => openLegalDocument("privacy")}><Text style={styles.legalLink}>Политика обработки данных</Text></Pressable>
               </View>
               {legalDocument === "overview" && <>
-              <View style={styles.legalCard}>
-                <Text style={styles.legalCardTitle}>Наш другой проект — PubMatch</Text>
-                <Text style={styles.legalText}>PubMatch помогает выбрать футбольный матч и найти бар в Москве, где можно посмотреть трансляцию. На сайте есть карта заведений и расписание матчей.</Text>
-                <Text accessibilityRole="link" style={styles.legalLink} onPress={() => { void Linking.openURL("https://pubmatch.vercel.app/"); }}>Открыть PubMatch ↗</Text>
-              </View>
               {SHOW_PAID_SERVICES && <>
               <Text style={styles.legalHeading}>Платные услуги</Text>
               <Pressable accessibilityRole="link" onPress={() => openLegalDocument("plus")} style={styles.legalCard}>
@@ -4009,6 +4016,9 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   numberPaymentNoticeTitle: { color: theme.text, fontSize: 26, lineHeight: 32, fontWeight: "900", textAlign: "center" },
   numberPaymentNoticeTitleCompact: { fontSize: 21, lineHeight: 27 },
   noticeToggle: { minHeight: 48, justifyContent: "center", gap: 6 },
+  reminderProjects: { borderTopWidth: 1, borderTopColor: theme.border, marginTop: 4 },
+  reminderProjectLink: { color: theme.accent, fontSize: 15, lineHeight: 22, paddingVertical: 11, textAlign: "center", textDecorationLine: "underline" },
+  channelLink: { color: theme.info },
   noticeToggleText: { color: theme.accent, fontSize: 13, lineHeight: 19, fontWeight: "700", textAlign: "center" },
   numberPaymentNoticeText: { color: theme.muted, fontSize: 14, lineHeight: 21, textAlign: "center", marginTop: 8 },
   siteFooter: { alignSelf: "center", width: "100%", maxWidth: 1360, marginTop: 16, paddingBottom: 16, gap: 10 },
