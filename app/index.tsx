@@ -63,7 +63,7 @@ import { waitForAuth } from "../lib/auth-request";
 import { deduplicateOffers, retainActiveSiteOffers, mergeCatalogOffers, mergeCatalogOffersInChunks, mapCatalogChunks, serializeCatalogChunks } from "../lib/catalog-offers";
 import { buildSeriesGroups, buildSimilarityCounts, hasSimilarCatalogOffer } from "../lib/catalog-similarity";
 import { listingLink, sharedListingId, sharedListingTable } from "../lib/listing-links";
-import { privacyPolicy } from "../lib/privacy-policy";
+import { getPrivacyPolicy } from "../lib/privacy-policy";
 import { toggleCompared, comparisonPrices } from "../lib/listing-comparison";
 import { selectedSearchRegionCodes, searchRegionNames, toggleSearchRegion, compactSearchRegions } from "../lib/search-regions";
 import { availableListingSources, matchesListingSources } from "../lib/listing-sources";
@@ -219,12 +219,20 @@ function formatListingDate(value?: string) {
   return label;
 }
 
+// Paid services remain available in the native app while hidden on the website.
+const SHOW_PAID_SERVICES = Platform.OS !== "web";
+
+function isPublicDocument(page: string | null) {
+  return SHOW_PAID_SERVICES || page === "privacy" || page === "requisites" || page === "payment-info";
+}
+
 function isRequisitesPage() {
   if (typeof window === "undefined" || !window.location) return false;
   return new URLSearchParams(window.location.search).get("page") === "requisites";
 }
 function isPaymentInfoPage() {
   if (typeof window === "undefined" || !window.location) return false;
+  if (!isPublicDocument(new URLSearchParams(window.location.search).get("page"))) return false;
   return ["payment-info", "offer", "refund", "delivery", "privacy", "plus", "highlight", "hot", "highlight-pack", "hot-pack", "security", "payment-methods"].includes(new URLSearchParams(window.location.search).get("page") ?? "");
 }
 function legalPageUrl(page: Exclude<LegalDocument, "overview">) {
@@ -238,6 +246,7 @@ function legalPageUrl(page: Exclude<LegalDocument, "overview">) {
 function legalDocumentFromUrl(): LegalDocument {
   if (typeof window === "undefined" || !window.location) return "overview";
   const page = new URLSearchParams(window.location.search).get("page");
+  if (!isPublicDocument(page)) return "overview";
   return ["offer", "refund", "delivery", "privacy", "requisites", "plus", "highlight", "hot", "highlight-pack", "hot-pack", "security", "payment-methods"].includes(page ?? "") ? page as LegalDocument : "overview";
 }
 const PAYMENT_ACCEPTANCE_ENABLED = false;
@@ -249,7 +258,7 @@ const legalDocumentDetails: Record<Exclude<LegalDocument, "overview">, { title: 
   offer: { title: "Публичная оферта", body: "ЗаНомером оказывает цифровые услуги: доступ к дополнительным функциям аккаунта и продвижение собственных объявлений. Площадка не продаёт государственные регистрационные знаки, автомобили и не принимает оплату по сделкам между пользователями. Для покупки необходим аккаунт. Состав услуги, цена в рублях и срок показываются до оплаты в описании тарифа и окне заказа. После подключения приёма платежей успешная оплата выбранной услуги означает принятие этих условий. Подписка действует 30 календарных дней после подтверждения платежа; покупка продвижения зачисляется на баланс и применяется пользователем к своему активному объявлению после модерации. Применённое размещение на 48 часов отсчитывается с момента применения; бессрочное размещение действует, пока объявление активно. Продвижение не гарантирует продажу или количество просмотров. Автоматического продления и повторных списаний нет. Отказ от услуги, возврат и обращение при ошибках описаны в разделе «Возврат средств». Права потребителя, установленные законодательством РФ, сохраняются. Приём платежей пока не подключён." },
   refund: { title: "Возврат средств", body: "Для отказа от услуги, сообщения о двойном списании или ошибочном платеже обратитесь в поддержку. Укажите e-mail аккаунта, название услуги, дату, сумму, идентификатор платежа и описание ситуации. Не сообщайте полный номер карты, срок действия, CVV/CVC, пароли и коды подтверждения. Можно отказаться от услуги в порядке, предусмотренном законодательством РФ; при рассмотрении учитываются объём уже оказанной услуги и подтверждённые фактические расходы исполнителя. Для неприменённого продвижения укажите, что размещение осталось на балансе. Результат рассмотрения и сведения о возврате направляются по контактному адресу обращения. Подтверждённый возврат производится исходным способом оплаты; зачисление зависит от банка и платёжного способа. Требования рассматриваются и исполняются в применимые законные сроки. Если услуга не предоставлена после подтверждённой оплаты, обратитесь в поддержку для проверки начисления или возврата. Автоматических списаний и платной отмены продления нет. Права потребителя сохраняются." },
   delivery: { title: "Оказание услуг", body: "Услуги предоставляются онлайн пользователям на территории Российской Федерации, в аккаунте, с которого оформлена покупка. Физических товаров и доставки нет. Приём платежей пока не подключён. После его подключения начисление происходит автоматически после получения и обработки подтверждения успешной оплаты от платёжного партнёра. Само возвращение на сайт не подтверждает оплату. Подписка предоставляет доступ на 30 календарных дней; оплаченные периоды складываются. Продвижение зачисляется на баланс профиля. Для применения откройте «Мои объявления», выберите собственное активное объявление, прошедшее модерацию, и примените размещение. Продвижение на 48 часов начинается с применения; бессрочное действует, пока объявление активно. До применения размещение хранится на балансе. Статус и остаток размещений доступны в профиле. Если подтверждённая покупка не отображается, вернитесь в аккаунт и обратитесь в поддержку, указав идентификатор платежа. Экспорт физических товаров не осуществляется. Сервис не принимает оплату за госномера и сделки между пользователями." },
-  privacy: { title: "Политика обработки персональных данных", body: privacyPolicy },
+  privacy: { title: "Политика обработки персональных данных", body: getPrivacyPolicy(SHOW_PAID_SERVICES) },
   requisites: { title: "Реквизиты и контакты", body: "ЗаНомером — сервис поиска и размещения объявлений." },
   plus: { title: "ЗаНомером Плюс — 199 ₽", body: "Разовая оплата за 30 календарных дней. После подтверждения платежа подписка включается в аккаунте покупателя. Включены сравнение до 4 объявлений, график цены при наличии истории, уведомления в аккаунте о снижении цены избранных объявлений и увеличение лимитов поисков и избранного с 15 до 30. Цена отслеживается в сохранённом объявлении: другое предложение того же номера не считается снижением его цены. За каждый успешно оплаченный период начисляется одно размещение собственного активного объявления в горячих предложениях на 48 часов. Бонус появляется на балансе профиля и применяется вручную к объявлению после модерации; 48 часов отсчитываются с применения. Неиспользованные размещения сохраняются на балансе. Автоматических повторных списаний нет. Повторная покупка продлевает действующий срок. Оплачивается цифровая услуга, не госномер." },
   highlight: { title: "Горячие предложения · 1 размещение на 48 часов — 129 ₽", body: "Одна покупка даёт одно выделение собственного активного объявления. После подтверждения оплаты размещение появляется на балансе профиля. Откройте Мои объявления, выберите своё прошедшее модерацию объявление и нажмите Выделить в горячие предложения. После применения оно получает выделение и показывается в блоке Горячие предложения в течение 48 часов. Срок отсчитывается от применения, а не покупки. Продвижение не гарантирует продажу, просмотры или отклики и не оплачивает сам госномер." },
@@ -595,6 +604,7 @@ export default function HomeScreen() {
   const [hasPlusSubscription, setHasPlusSubscription] = useState(false);
 
   function toggleComparison(plate: Plate) {
+    if (!SHOW_PAID_SERVICES) return;
     if (!hasPlusSubscription) { setSelectedPlate(null); setActiveTab("subscriptions"); return; }
     if (comparison.some(item => item.id === plate.id)) {
       setComparison(items => toggleCompared(items, plate));
@@ -608,10 +618,14 @@ export default function HomeScreen() {
 
   async function savePriceWatch(id: string, enabled: boolean) {
     if (!supabase || !currentUserId) {
-      if (enabled) setFavoriteWatchMessage("Войди в аккаунт, чтобы сохранить уведомления о снижении цены.");
+      if (enabled) setFavoriteWatchMessage(SHOW_PAID_SERVICES ? "Войди в аккаунт, чтобы сохранить уведомления о снижении цены." : "Войди в аккаунт, чтобы сохранить избранное на других устройствах.");
       return;
     }
     const { error } = await supabase.rpc("set_favorite_price_watch", { listing: id, enabled });
+    if (!SHOW_PAID_SERVICES) {
+      setFavoriteWatchMessage(error ? "Не удалось обновить избранное в аккаунте." : enabled ? "Номер сохранён в избранном." : "Номер удалён из избранного.");
+      return;
+    }
     setFavoriteWatchMessage(error ? "Не удалось сохранить отслеживание цены. Попробуй ещё раз." : enabled
       ? "Номер сохранён в аккаунте. Уведомления о снижении цены доступны с активным Плюсом." : "Отслеживание цены отключено.");
   }
@@ -660,6 +674,7 @@ export default function HomeScreen() {
   const [inAppNotice, setInAppNotice] = useState<AppNotification | null>(null);
 
   function openTestPayment(title: string, amount: string, serviceCode: "plus_month" | "highlight_48h" | "highlight_pack_5" | "hot_listing" | "hot_pack_5") {
+    if (!SHOW_PAID_SERVICES) return;
     setPaymentMessage("");
     setTestPayment({ title, amount, serviceCode });
   }
@@ -1106,6 +1121,7 @@ export default function HomeScreen() {
     return () => { clearInterval(timer); subscription.remove(); if (Platform.OS === "web") window.removeEventListener("focus", onFocus); };
   }, [currentUserId]);
   function openLegalDocument(document: Exclude<LegalDocument, "overview">) {
+    if (!isPublicDocument(document)) return;
     setLegalDocument(document);
     setPaymentInfoOpen(true);
     if (typeof window !== "undefined" && window.history) window.history.replaceState(null, "", legalPageUrl(document));
@@ -2250,12 +2266,12 @@ export default function HomeScreen() {
   const hasSearchCriteria = Boolean(leftLetter || rightLetters || digits || regionCode || region !== "Все");
 
   function toggleSaved(id: string) {
-    if (!saved.includes(id) && saved.length >= (hasPlusSubscription ? 30 : 15)) { setSubscriptionToast(true); return; }
+    if (!saved.includes(id) && saved.length >= (hasPlusSubscription ? 30 : 15)) { setSubscriptionToastMessage(`Лимит избранного: ${hasPlusSubscription ? 30 : 15}. Удали ненужный номер.`); setSubscriptionToast(true); return; }
     void savePriceWatch(id, !saved.includes(id));
     setSaved((current) => {
       const limit = hasPlusSubscription ? 30 : 15;
       if (!current.includes(id) && current.length >= limit) {
-        setSubscriptionToastMessage("");
+        setSubscriptionToastMessage(`Лимит избранного: ${limit}. Удали ненужный номер.`);
         setSubscriptionToast(true);
         return current;
       }
@@ -2336,7 +2352,7 @@ export default function HomeScreen() {
     const alreadySaved = savedSearches.some((search) => search.title === current.title);
     if (!alreadySaved && savedSearches.length >= searchLimit) {
       setSubscriptionSaving(false);
-      setSubscriptionToastMessage(`Лимит сохранённых поисков: ${searchLimit}. Удали ненужный поиск или подключи ЗаНомером Плюс.`);
+      setSubscriptionToastMessage(`Лимит сохранённых поисков: ${searchLimit}. Удали ненужный поиск${SHOW_PAID_SERVICES ? " или подключи ЗаНомером Плюс" : ""}.`);
       setSubscriptionToast(true);
       return;
     }
@@ -2786,9 +2802,11 @@ export default function HomeScreen() {
             <Image source={require("../assets/zanomer-logo.png")} resizeMode="contain" accessible={false} style={{width:48,height:48}} />
 
           </Pressable>
+          {SHOW_PAID_SERVICES && <>
           <Pressable accessibilityRole="button" accessibilityLabel="Горячие объявления" accessibilityState={{ expanded: hotExpanded }} onPress={() => { Keyboard.dismiss(); setHotExpanded(true); }} style={[styles.headerHotButton, compactLayout && styles.headerHotButtonCompact]}>
             <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={[styles.headerHotText, compactLayout && styles.headerHotTextCompact]}>{compactLayout ? "🔥" : "🔥 Горячие объявления"}</Text>
           </Pressable>
+          </>}
           <View style={[styles.headerUtilityColumn, compactLayout && styles.headerUtilityColumnCompact]}>
         <View style={[styles.headerActions, smallHeader && { gap: 4 }]}>
           <Pressable accessibilityRole="button" accessibilityLabel={mode === "dark" ? "Включить светлую тему" : "Включить тёмную тему"} onPress={toggleTheme} style={[styles.chatsButton,styles.themeButton,compactLayout && styles.headerIconCompact,smallHeader && {width:32}]}><Text allowFontScaling={false} style={{fontSize:20,lineHeight:26}}>{mode === "dark" ? "☀️" : "🌙"}</Text></Pressable>
@@ -2813,7 +2831,7 @@ export default function HomeScreen() {
           </View>
         </View>
       </View>
-      {hotExpanded && <Modal transparent animationType="fade" onRequestClose={() => setHotExpanded(false)}>
+      {SHOW_PAID_SERVICES && hotExpanded && <Modal transparent animationType="fade" onRequestClose={() => setHotExpanded(false)}>
         <View style={styles.headerModalOverlay}>
           <Pressable accessibilityRole="button" accessibilityLabel="Закрыть горячие объявления" style={StyleSheet.absoluteFill} onPress={() => setHotExpanded(false)} />
           <View style={[styles.headerModalPanel, { maxHeight: windowHeight * 0.85 }]}>
@@ -2835,7 +2853,7 @@ export default function HomeScreen() {
             <View style={styles.headerModalTitleRow}><Text style={styles.headerModalTitle}>Напоминание</Text><Pressable accessibilityRole="button" accessibilityLabel="Свернуть напоминание" onPress={() => setPaymentNoticeExpanded(false)} style={styles.headerModalClose}><Text style={styles.platePickerClose}>×</Text></Pressable></View>
             <ScrollView contentContainerStyle={styles.headerModalContent}>
               <Text style={styles.numberPaymentNoticeTitle}>Оплата за номера через сайт не принимается</Text>
-              <Text style={styles.numberPaymentNoticeText}>ЗаНомером — площадка объявлений. Условия сделки и расчёты продавец и покупатель согласуют напрямую вне сервиса. На сайте оплачиваются только подписка и продвижение объявлений после подключения платежей.</Text>
+              <Text style={styles.numberPaymentNoticeText}>ЗаНомером — площадка объявлений. Условия сделки и расчёты продавец и покупатель согласуют напрямую вне сервиса.{SHOW_PAID_SERVICES && " На сайте оплачиваются только подписка и продвижение объявлений после подключения платежей."}</Text>
               <Text style={styles.numberPaymentNoticeText}>При нестабильном интернете приложение может зависать. Проверьте соединение для более быстрой и удобной работы.</Text>
             </ScrollView>
           </View>
@@ -2873,8 +2891,10 @@ export default function HomeScreen() {
                 </Pressable>
               </View>}
               <Text style={styles.authHint}>Ты уже вошёл. Пароль нужен только если хочешь изменить его для будущих входов.</Text>
+              {SHOW_PAID_SERVICES && <>
               <Text style={styles.managementTitle}>{hasPlusSubscription ? "✓ Подписка Плюс активна" : "Подписка Плюс не активна"}</Text>
               <Text style={styles.managementHint}>Доступно: {promotionBalance.highlights} размещений на 48 часов (включая бонусы Плюса) · {promotionBalance.hot} постоянных размещений. Выбери свой номер ниже. За каждый оплаченный период Плюса начисляется одно размещение на 48 часов.</Text>
+              </>}
               <TextInput value={authPassword} onChangeText={setAuthPassword} placeholder="Пароль от 6 символов" placeholderTextColor="#98A2B3" style={styles.authInput} secureTextEntry />
               <Pressable onPress={async () => {
                 if (!supabase) return;
@@ -2898,13 +2918,14 @@ export default function HomeScreen() {
                 <Text style={styles.managementTitle}>Мои объявления</Text>
                 <View style={styles.statsRow}><View style={styles.statCard}><Text style={styles.statValue}>{myListings.filter((item) => item.listingStatus === "active").length}</Text><Text style={styles.statLabel}>активных</Text></View><View style={styles.statCard}><Text style={styles.statValue}>{myListings.filter((item) => item.listingStatus === "moderation").length}</Text><Text style={styles.statLabel}>на проверке</Text></View><View style={styles.statCard}><Text style={styles.statValue}>{chatThreads.filter(thread=>myListings.some(listing=>listing.id===thread.listingId)).length}</Text><Text style={styles.statLabel}>диалогов</Text></View></View>
                 {myListings.length === 0 ? <Text style={styles.managementHint}>Ты пока не размещал объявлений.</Text> : myListings.map((listing) => <View key={listing.id} style={[styles.managementCard, styles.managementOwnCard]}>
-                  <Pressable onPress={() => setPromotionListing(value => value === listing.id ? null : listing.id)} style={styles.managementListingInfo}><Text style={styles.managementPlate}>{listing.value}</Text><Text style={styles.managementMeta}>{listing.region} · {listing.price}</Text><Text style={styles.managementStatus}>{listing.tag}</Text><Text style={styles.managementMeta}>Продавец: {listingSellerName(listing,currentUserId,profileName)}</Text><Text style={styles.managementHint}>Нажми на номер для выделения</Text>
+                  <Pressable disabled={!SHOW_PAID_SERVICES} onPress={() => setPromotionListing(value => value === listing.id ? null : listing.id)} style={styles.managementListingInfo}><Text style={styles.managementPlate}>{listing.value}</Text><Text style={styles.managementMeta}>{listing.region} · {listing.price}</Text><Text style={styles.managementStatus}>{listing.tag}</Text><Text style={styles.managementMeta}>Продавец: {listingSellerName(listing,currentUserId,profileName)}</Text>{SHOW_PAID_SERVICES && <><Text style={styles.managementHint}>Нажми на номер для выделения</Text>
                     {listing.listingStatus === "active" && !!listing.featuredUntil && new Date(listing.featuredUntil).getTime() > Date.now() && <Text style={styles.managementStatus}>🔥 В горячих предложениях · {new Date(listing.featuredUntil).getFullYear() >= 9999 ? "пока объявление активно" : `до ${new Date(listing.featuredUntil).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`}</Text>}
                     {promotionListing === listing.id && listing.listingStatus === "active" && <View>
                       <Pressable disabled={promotionBusy || promotionBalance.highlights < 1} onPress={() => { void applyPromotion(listing, "highlight"); }} style={styles.managementButton}><Text style={styles.managementButtonText}>Выделить в горячие предложения · 48 ч. ({promotionBalance.highlights})</Text></Pressable>
                       <Pressable disabled={promotionBusy || promotionBalance.hot < 1} onPress={() => { void applyPromotion(listing, "hot"); }} style={styles.managementButton}><Text style={styles.managementButtonText}>В горячие бессрочно ({promotionBalance.hot})</Text></Pressable>
                     </View>}
                     {promotionListing === listing.id && listing.listingStatus !== "active" && <Text style={styles.managementHint}>Размещение доступно после одобрения объявления.</Text>}
+                    </>}
                   </Pressable>
                   <Text style={styles.managementHint}>{listingOpens[listing.id]===undefined?"Счётчик открытий пока недоступен":`Открытия карточки после подключения счётчика: ${listingOpens[listing.id]}`}</Text>
                   <Pressable accessibilityRole="button" accessibilityLabel={`Чаты по объявлению ${listing.value}`} onPress={()=>void openListingChats(listing)} style={styles.managementButton}><Text style={styles.managementButtonText}>Личные чаты по объявлению</Text></Pressable>
@@ -3183,7 +3204,7 @@ export default function HomeScreen() {
             </>
           </View>
         )}
-        <View style={styles.boostCard}>
+        {SHOW_PAID_SERVICES && <View style={styles.boostCard}>
           <Text style={styles.boostTitle}>🔥 Переместить в горячие предложения</Text>
           <Text style={styles.boostText}>Подними объявление в блок «Горячие предложения» и выше в каталоге.</Text>
           <View style={styles.priceRow}>
@@ -3213,10 +3234,10 @@ export default function HomeScreen() {
             </Pressable>
           </View>
           <Text style={styles.priceDiscount}>В пакете экономия 396 ₽</Text>
-        </View>
+        </View>}
       </View>}
 
-      {activeTab === "subscriptions" && <View style={styles.emptyTab}>
+      {SHOW_PAID_SERVICES && activeTab === "subscriptions" && <View style={styles.emptyTab}>
         <Text style={styles.emptyTabIcon}>✦</Text>
         <Text style={styles.emptyTabTitle}>ЗаНомером Плюс</Text>
         <View style={styles.premiumCard}>
@@ -3276,7 +3297,7 @@ export default function HomeScreen() {
       </View>}
       <View style={styles.listContainer}>
       {!!favoriteWatchMessage && <Text accessibilityLiveRegion="polite" style={styles.comparisonHint}>{favoriteWatchMessage}</Text>}
-      {comparison.length > 0 && hasPlusSubscription && <View style={styles.comparisonBar}>
+      {SHOW_PAID_SERVICES && comparison.length > 0 && hasPlusSubscription && <View style={styles.comparisonBar}>
         <View style={{ flex: 1 }}><Text style={styles.comparisonBarTitle}>Сравнение · {comparison.length} из 4</Text><Text style={styles.comparisonBarCaption}>{comparison.map(item => item.value).join(" · ")}</Text></View>
         <Pressable disabled={comparison.length < 2} onPress={() => setComparisonOpen(true)} style={[styles.comparisonPrimary, comparison.length < 2 && { opacity: 0.5 }]}><Text style={styles.comparisonPrimaryText}>{comparison.length < 2 ? "Добавь ещё номер" : "Сравнить →"}</Text></Pressable>
         <Pressable onPress={() => setComparison([])} accessibilityLabel="Очистить сравнение"><Text style={styles.comparisonHint}>Очистить</Text></Pressable>
@@ -3336,7 +3357,7 @@ export default function HomeScreen() {
                     {seriesListingIds.has(item.id) && <View style={styles.seriesBadge}><Text numberOfLines={1} style={styles.seriesBadgeText}>⌁ Серия · есть похожие варианты</Text></View>}
                   </View>
                   <View style={styles.cardButtonsSpread}>
-                    <Pressable onPress={() => toggleComparison(item)} style={[styles.cardAction, styles.offerAction, comparison.some(plate => plate.id === item.id) && styles.comparisonSelected]}><Text style={[styles.cardActionText, styles.offerActionText]}>{comparison.some(plate => plate.id === item.id) ? "✓ В сравнении" : "⇄ Сравнить · Плюс"}</Text></Pressable>
+                    {SHOW_PAID_SERVICES && <Pressable onPress={() => toggleComparison(item)} style={[styles.cardAction, styles.offerAction, comparison.some(plate => plate.id === item.id) && styles.comparisonSelected]}><Text style={[styles.cardActionText, styles.offerActionText]}>{comparison.some(plate => plate.id === item.id) ? "✓ В сравнении" : "⇄ Сравнить · Плюс"}</Text></Pressable>}
                     <Pressable onPress={() => toggleSaved(item.id)} style={[styles.cardAction, styles.offerAction]}><Text style={[styles.cardActionText, styles.offerActionText]}>{saved.includes(item.id) ? "♥ Сохранён" : "♡ В избранное"}</Text></Pressable>
                     {!!item.sourceUrl && <Pressable onPress={(event) => { event.stopPropagation(); void Linking.openURL(item.sourceUrl!); }} style={[styles.sourceButton, styles.offerAction]}>
                       <Text style={[styles.sourceButtonText, styles.offerActionText]}>Открыть объявление ↗</Text>
@@ -3386,14 +3407,14 @@ export default function HomeScreen() {
           }, title))}
         </View>}
         <View style={styles.siteFooterLinks}>
-          {([['offer', 'Оферта'], ['privacy', 'Политика обработки данных'], ['delivery', 'Оказание услуг'], ['refund', 'Возврат средств']] as const).map(([page, label]) => <Pressable key={page} accessibilityRole="link" onPress={() => openLegalDocument(page)}><Text style={[styles.siteFooterLink,{color:theme.text}]}>{label}</Text></Pressable>)}
+          {([['offer', 'Оферта'], ['privacy', 'Политика обработки данных'], ['delivery', 'Оказание услуг'], ['refund', 'Возврат средств']] as const).filter(([page]) => isPublicDocument(page)).map(([page, label]) => <Pressable key={page} accessibilityRole="link" onPress={() => openLegalDocument(page)}><Text style={[styles.siteFooterLink,{color:theme.text}]}>{label}</Text></Pressable>)}
         </View>
-        <Text style={[styles.siteFooterText,{color:theme.text}]}>Оплата самих номеров и расчёты между пользователями через сервис не проводятся. Приём оплаты цифровых услуг пока не подключён.</Text>
+        <Text style={[styles.siteFooterText,{color:theme.text}]}>Оплата самих номеров и расчёты между пользователями через сервис не проводятся.{SHOW_PAID_SERVICES && " Приём оплаты цифровых услуг пока не подключён."}</Text>
         <Pressable testID="footer-info-toggle" accessibilityRole="button" accessibilityLabel="Информация о сайте" aria-expanded={footerInfoOpen} onPress={() => setFooterInfoOpen(open => !open)} style={styles.siteFooterToggle}>
           <Text style={styles.siteFooterToggleText}>Информация {footerInfoOpen ? "⌃" : "⌄"}</Text>
         </Pressable>
         {footerInfoOpen && <>
-        <Text style={[styles.siteFooterText,{color:theme.text}]}>Исполнитель цифровых услуг: ИП Леонович Александр Леонидович</Text>
+        <Text style={[styles.siteFooterText,{color:theme.text}]}>{SHOW_PAID_SERVICES ? "Исполнитель цифровых услуг" : "Владелец сайта"}: ИП Леонович Александр Леонидович</Text>
         <Text style={[styles.siteFooterText,{color:theme.text}]}>ИНН 504406730552 · ОГРНИП 319508100089501</Text>
         <Text style={[styles.siteFooterText,{color:theme.text}]}>141570, Московская область, пгт Менделеево, ул. Левобережная, д. 1</Text>
         <View style={styles.siteFooterLinks}>
@@ -3406,7 +3427,7 @@ export default function HomeScreen() {
       </View>
       </ScrollView>
 
-      <Modal visible={comparisonOpen && hasPlusSubscription} transparent animationType="fade" onRequestClose={() => setComparisonOpen(false)}>
+      <Modal visible={SHOW_PAID_SERVICES && comparisonOpen && hasPlusSubscription} transparent animationType="fade" onRequestClose={() => setComparisonOpen(false)}>
         <View style={styles.detailsOverlay}>
           <View style={[styles.comparisonPanel, { maxHeight: windowHeight - 40 }]}>
             <View style={styles.detailsHeader}><View style={{ flex: 1 }}><Text style={styles.comparisonEyebrow}>ЗА НОМЕРОМ ПЛЮС</Text><Text style={styles.detailsTitle}>Сравни и выбери свой</Text></View><Pressable accessibilityLabel="Закрыть сравнение" onPress={() => setComparisonOpen(false)} style={styles.detailsClose}><Text style={styles.detailsCloseText}>×</Text></Pressable></View>
@@ -3517,7 +3538,7 @@ export default function HomeScreen() {
                   <Pressable onPress={() => { void reviewListing(selectedPlate, "archived").then((done) => { if (done) setSelectedPlate(null); }); }} style={styles.rejectButton}><Text style={styles.rejectButtonText}>Отклонить</Text></Pressable>
                 </View>
               </View>}
-              {hasPlusSubscription ? <View style={styles.priceHistoryBlock}>
+              {SHOW_PAID_SERVICES && (hasPlusSubscription ? <View style={styles.priceHistoryBlock}>
                 <View style={styles.priceHistoryHeader}>
                   <Text style={styles.priceHistoryTitle}>Изменение цены</Text>
                   <Text style={styles.priceHistoryCaption}>{priceChart.points.length > 1 ? `${priceChart.points.length} знач.` : "Без изменений"}</Text>
@@ -3544,7 +3565,7 @@ export default function HomeScreen() {
                 <Text style={styles.priceHistoryTitle}>График изменения цены</Text>
                 <Text style={styles.priceHistoryHint}>Доступен с подпиской ЗаНомером Плюс. Она также увеличивает лимит сохранённых поисков и избранных номеров с 15 до 30.</Text>
                 <Pressable onPress={() => { setSelectedPlate(null); setActiveTab("subscriptions"); }} style={styles.priceHistoryUnlockButton}><Text style={styles.priceHistoryUnlockText}>Открыть Плюс</Text></Pressable>
-              </View>}
+              </View>)}
               {selectedPlate?.isSiteListing && <View style={styles.publicDiscussionBlock}>
                 <View style={styles.publicDiscussionHeader}>
                   <View><Text style={styles.publicDiscussionTitle}>Комментарии к объявлению</Text><Text style={styles.publicDiscussionHint}>Их видят все пользователи, включая продавца.</Text></View>
@@ -3557,7 +3578,7 @@ export default function HomeScreen() {
                 {!!publicCommentMessage && <Text style={styles.publicCommentMessage}>{publicCommentMessage}</Text>}
               </View>}
               <View style={[styles.detailsActionsRow, styles.detailsShareSection]}>
-                <Pressable onPress={() => { if (selectedPlate) toggleComparison(selectedPlate); }} style={[styles.detailsActionButton, comparison.some(item => item.id === selectedPlate?.id) && styles.comparisonSelected]}><Text style={styles.detailsActionText}>{comparison.some(item => item.id === selectedPlate?.id) ? "✓ В сравнении" : "⇄ Сравнить · Плюс"}</Text></Pressable>
+                {SHOW_PAID_SERVICES && <Pressable onPress={() => { if (selectedPlate) toggleComparison(selectedPlate); }} style={[styles.detailsActionButton, comparison.some(item => item.id === selectedPlate?.id) && styles.comparisonSelected]}><Text style={styles.detailsActionText}>{comparison.some(item => item.id === selectedPlate?.id) ? "✓ В сравнении" : "⇄ Сравнить · Плюс"}</Text></Pressable>}
                 <Pressable onPress={() => { if (selectedPlate) void shareListing(selectedPlate); }} style={styles.detailsActionButton}><Text style={styles.detailsActionText}>↗ Поделиться</Text></Pressable>
                 {Platform.OS === "web" && !selectedPlate?.isSiteListing && <Pressable onPress={() => { if (selectedPlate) void Linking.openURL(listingLink(selectedPlate.id, selectedPlate.isSiteListing, true)).catch(() => setShareMessage("Установи приложение ЗаНомером, чтобы открыть объявление в нём.")); }} style={styles.detailsActionButton}><Text style={styles.detailsActionText}>Открыть в приложении ↗</Text></Pressable>}
               </View>
@@ -3770,7 +3791,7 @@ export default function HomeScreen() {
         </Pressable>
       </Modal>
 
-      <Modal visible={!!testPayment} transparent animationType="fade" onRequestClose={() => setTestPayment(null)}>
+      <Modal visible={SHOW_PAID_SERVICES && !!testPayment} transparent animationType="fade" onRequestClose={() => setTestPayment(null)}>
         <View style={[styles.detailsOverlay, styles.paymentOverlay, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }]}>
           <Pressable accessibilityRole="button" accessibilityLabel="Закрыть условия покупки" style={StyleSheet.absoluteFill} onPress={() => setTestPayment(null)} />
           <View testID="payment-service-panel" style={[styles.paymentPanel, { height: Math.max(1, Math.min(windowHeight - insets.top - insets.bottom - 32, windowHeight * 0.88)) }]}>
@@ -3816,11 +3837,13 @@ export default function HomeScreen() {
               </View>}
               <Text style={styles.legalHeading}>Документы и информация</Text>
               <View style={styles.legalLinks}>
+                {SHOW_PAID_SERVICES && <>
                 <Pressable onPress={() => openLegalDocument("offer")}><Text style={styles.legalLink}>Публичная оферта</Text></Pressable>
                 <Pressable onPress={() => openLegalDocument("refund")}><Text style={styles.legalLink}>Возврат средств</Text></Pressable>
                 <Pressable onPress={() => openLegalDocument("delivery")}><Text style={styles.legalLink}>Оказание услуг</Text></Pressable>
                 <Pressable onPress={() => openLegalDocument("security")}><Text style={styles.legalLink}>Безопасность платежей</Text></Pressable>
                 <Pressable onPress={() => openLegalDocument("payment-methods")}><Text style={styles.legalLink}>Оплата и статус подключения</Text></Pressable>
+                </>}
                 <Pressable onPress={() => openLegalDocument("privacy")}><Text style={styles.legalLink}>Политика обработки данных</Text></Pressable>
               </View>
               {legalDocument === "overview" && <>
@@ -3829,6 +3852,7 @@ export default function HomeScreen() {
                 <Text style={styles.legalText}>PubMatch помогает выбрать футбольный матч и найти бар в Москве, где можно посмотреть трансляцию. На сайте есть карта заведений и расписание матчей.</Text>
                 <Text accessibilityRole="link" style={styles.legalLink} onPress={() => { void Linking.openURL("https://pubmatch.vercel.app/"); }}>Открыть PubMatch ↗</Text>
               </View>
+              {SHOW_PAID_SERVICES && <>
               <Text style={styles.legalHeading}>Платные услуги</Text>
               <Pressable accessibilityRole="link" onPress={() => openLegalDocument("plus")} style={styles.legalCard}>
                 <Text style={styles.legalCardTitle}>Подписка ЗаНомером Плюс — 199 ₽ в месяц</Text>
@@ -3855,12 +3879,16 @@ export default function HomeScreen() {
                 <Text style={styles.legalText}>Пять размещений на балансе профиля. Выберите свои активные объявления и примените к ним продвижение по одному. Каждое показывается в горячих, пока активно.</Text>
                 <Text style={styles.legalLink}>Подробнее →</Text>
               </Pressable>
+              </>}
               <Text style={styles.legalHeading}>Как работает сервис</Text>
               <Text style={styles.legalText}>ЗаНомером предоставляет площадку для публикации и поиска объявлений. Продавец самостоятельно размещает объявление и отвечает за его содержание. Покупатель связывается с продавцом напрямую в личном чате. Сервис не участвует в выборе, передаче, регистрации или оплате государственного регистрационного знака.</Text>
+              {SHOW_PAID_SERVICES && <>
               <Text style={styles.legalHeading}>Что именно оплачивается</Text>
               <Text style={styles.legalText}>Оплате подлежат только цифровые услуги ЗаНомером: подписка, выделение и продвижение объявления. Цена, указанная в карточке объявления, — справочная информация продавца и не является суммой, принимаемой сервисом. Денежные средства за номер не принимаются, не хранятся и не переводятся через ЗаНомером.</Text>
+              </>}
               <Text style={styles.legalHeading}>Порядок сделки между пользователями</Text>
-              <Text style={styles.legalText}>Условия сделки, проверку документов, передачу и расчёты продавец и покупатель согласуют самостоятельно вне сервиса. ЗаНомером не является агентом, комиссионером, продавцом номера или гарантом исполнения такой сделки. Споры о сделке между пользователями не относятся к платным услугам сервиса.</Text>
+              <Text style={styles.legalText}>Условия сделки, проверку документов, передачу и расчёты продавец и покупатель согласуют самостоятельно вне сервиса. ЗаНомером не является агентом, комиссионером, продавцом номера или гарантом исполнения такой сделки.{SHOW_PAID_SERVICES && " Споры о сделке между пользователями не относятся к платным услугам сервиса."}</Text>
+              {SHOW_PAID_SERVICES && <>
               <Text style={styles.legalHeading}>Как получается услуга</Text>
               <Text style={styles.legalText}>{legalDocumentDetails.delivery.body}</Text>
               <Text style={styles.legalHeading}>Публичная оферта</Text>
@@ -3869,10 +3897,12 @@ export default function HomeScreen() {
               <Text style={styles.legalText}>{legalDocumentDetails.refund.body}</Text>
               <Text style={styles.legalHeading}>Оказание услуги и доставка</Text>
               <Text style={styles.legalText}>{legalDocumentDetails.delivery.body}</Text>
+              </>}
               <Text style={styles.legalText}>ЗаНомером не продаёт государственные номера, не является стороной сделки между продавцом и покупателем объявления и не принимает деньги за номер.</Text>
               <Text style={styles.legalHeading}>Политика обработки персональных данных</Text>
               <Text style={styles.legalText}>Данные аккаунта, публикаций и технические сведения обрабатываются для работы сервиса. Полная политика описывает оператора, цели, доступ к данным, сроки хранения и порядок обращений.</Text>
               <Pressable onPress={() => openLegalDocument("privacy")}><Text style={styles.legalLink}>Прочитать политику обработки персональных данных</Text></Pressable>
+              {SHOW_PAID_SERVICES && <>
               <Text style={styles.legalHeading}>Способы оплаты</Text>
               <Text style={styles.legalText}>Планируемый платёжный сервис — PayMaster. Приём платежей пока не подключён. Способы оплаты будут опубликованы после одобрения и подключения PayMaster.</Text>
               <Pressable accessibilityRole="link" onPress={() => { void Linking.openURL("https://info.paymaster.ru/"); }}><Text style={styles.legalLink}>Официальный сайт PayMaster ↗</Text></Pressable>
@@ -3881,6 +3911,7 @@ export default function HomeScreen() {
               <Text style={styles.legalHeading}>Экспортные ограничения</Text>
               <Text style={styles.legalText}>Не применяются: сервис оказывает цифровые услуги пользователям на территории Российской Федерации и не осуществляет экспорт товаров.</Text>
               <Text style={styles.legalFootnote}>Приём платежей будет подключён только для указанных цифровых услуг сервиса.</Text>
+              </>}
               </>}
             </ScrollView>
           </View>
@@ -3913,7 +3944,7 @@ export default function HomeScreen() {
 
 
 
-      {comparison.length > 0 && hasPlusSubscription && (activeTab === "buy" || activeTab === "favorites") && <View style={[styles.comparisonDock, { bottom: navigationHeight + 12, width: Math.min(windowWidth - 48, 600), left: (windowWidth - Math.min(windowWidth - 48, 600)) / 2 }]}>
+      {SHOW_PAID_SERVICES && comparison.length > 0 && hasPlusSubscription && (activeTab === "buy" || activeTab === "favorites") && <View style={[styles.comparisonDock, { bottom: navigationHeight + 12, width: Math.min(windowWidth - 48, 600), left: (windowWidth - Math.min(windowWidth - 48, 600)) / 2 }]}>
         <Text style={styles.comparisonBarTitle}>{comparison.length}/4</Text>
         <Pressable disabled={comparison.length < 2} onPress={() => setComparisonOpen(true)} style={[styles.comparisonPrimary, { flex: 1 }, comparison.length < 2 && { opacity: 0.5 }]}><Text style={styles.comparisonPrimaryText}>{comparison.length < 2 ? "Выбери ещё номер" : "⇄ Сравнить выбранные"}</Text></Pressable>
         <Pressable accessibilityLabel="Очистить сравнение" onPress={() => setComparison([])}><Text style={styles.detailsCloseText}>×</Text></Pressable>
@@ -3924,17 +3955,17 @@ export default function HomeScreen() {
           ["sell", "＋", "Разместить объявление", theme.danger],
           ["favorites", "♡", "Избранное, сохранённое и лайки", theme.danger],
           ["subscriptions", "🔔", "Подписка", theme.warning],
-        ] as const).map(([tab, icon, label, color], index) => <View key={tab} style={styles.navSlot}>
+        ] as const).filter(([tab]) => SHOW_PAID_SERVICES || tab !== "subscriptions").map(([tab, icon, label, color], index, tabs) => <View key={tab} style={styles.navSlot}>
           <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: activeTab === tab }} onPress={() => { catalogScrollRef.current?.scrollTo({ y: 0, animated: false }); setPlatePicker(null); setListingPicker(null); setActiveTab(tab); if (tab === "buy") returnToSearch(); }} style={[styles.navItem, activeTab === tab && styles.navItemActive]}>
             <Text allowFontScaling={false} style={[styles.navIcon, { color }]}>{icon}</Text>
             <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65} style={[styles.navText, { color: activeTab === tab ? color : theme.muted }]}>{({ buy: "Поиск", sell: "Разместить", favorites: "Избранное", subscriptions: "Подписка" } as const)[tab]}</Text>
           </Pressable>
-          {index < 3 && <View style={styles.navDivider} />}
+          {index + 1 < tabs.length && <View style={styles.navDivider} />}
         </View>)}
       </View>
       {listingPreview&&<Modal transparent animationType="fade" onRequestClose={()=>setListingPreview(false)}><View style={[styles.regionPickerOverlay,{backgroundColor:"rgba(20,18,35,0.48)",justifyContent:"center",alignItems:"center",paddingVertical:24}]}><Pressable style={StyleSheet.absoluteFill} accessibilityLabel="Закрыть предпросмотр" onPress={()=>setListingPreview(false)}/><View style={[styles.addPanel,{width:"94%",maxWidth:650,maxHeight:"88%",alignSelf:"center"}]}><ScrollView keyboardShouldPersistTaps="handled"><Text style={styles.addPanelTitle}>Предпросмотр объявления</Text><Text style={styles.sellerDraftHint}>Так покупатель увидит твоё предложение после одобрения.</Text><View style={{width:listingVehicle==="motorcycle"?240:"100%",maxWidth:520,aspectRatio:listingVehicle==="motorcycle"?4/3:520/112,alignSelf:"center",marginVertical:16}}><PlateFace vehicle={listingVehicle} leftLetter={listingLeftLetter||"*"} digits={listingDigits||"***"} rightLetters={listingRightLetters||"**"} region={listingRegion||"*"}/></View><Text style={styles.offerPrice}>{Number(listingPrice.replace(/\D/g,""))?`${Number(listingPrice.replace(/\D/g,"")).toLocaleString("ru-RU")} ₽`:"Цена не указана"}</Text><Text style={styles.detailsValue}>{registrationRegionLabel(listingRegion)}</Text><View style={styles.sellerCategories}>{plateCategories(listingDigits,listingLeftLetter+listingRightLetters).map(label=><Text key={label} style={styles.sellerCategory}>{label}</Text>)}</View><Text style={styles.detailsComment}>{[listingDetails.negotiable?"Возможен торг":"",storageLabels[listingDetails.storage],transferLabels[listingDetails.transfer],listingDetails.sellerType==="dealer"?"Дилер":"Частный продавец"].filter(Boolean).join(" · ")}</Text><ListingPhotos urls={listingPhotoUris}/><Text style={styles.detailsComment}>{listingComment||"Описание пока не добавлено"}</Text><Pressable accessibilityRole="button" onPress={()=>setListingPreview(false)} style={styles.publishButton}><Text style={styles.publishText}>Вернуться к редактированию</Text></Pressable></ScrollView></View></View></Modal>}
       {subscriptionToast && <Pressable onPress={() => setSubscriptionToast(false)} style={[styles.toast, /^(Не удалось|Войди|Лимит)/.test(subscriptionToastMessage) && styles.toastError, { bottom: navigationHeight + 12 }]}>
-        <Text style={styles.toastText}>{subscriptionToastMessage || (hasPlusSubscription ? "✓ Подписка Плюс активна" : "✓ Сохранено")}</Text>
+        <Text style={styles.toastText}>{subscriptionToastMessage || (SHOW_PAID_SERVICES && hasPlusSubscription ? "✓ Подписка Плюс активна" : "✓ Сохранено")}</Text>
       </Pressable>}
     </SafeAreaView>
   );
