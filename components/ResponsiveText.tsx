@@ -2,12 +2,13 @@ import {useTheme,useThemedStyles} from "./AppTheme";
 import {markBackdropControlTouch} from '../lib/backdrop-touch';
 import {type Theme} from "../lib/theme";
 import { createContext, forwardRef, useContext, useMemo, type PropsWithChildren } from "react";
-import { StyleSheet, Text as NativeText, TextInput as NativeTextInput, useWindowDimensions, type TextProps, type TextInputProps, type TextStyle } from "react-native";
+import { StyleSheet, Text as NativeText, TextInput as NativeTextInput, type TextProps, type TextInputProps, type TextStyle } from "react-native";
+import { useLayoutDimensions } from "./useLayoutDimensions";
 
 const TypographyScale = createContext(1);
 
 export function ResponsiveTypography({ children }: PropsWithChildren) {
-  const { width } = useWindowDimensions();
+  const { width } = useLayoutDimensions();
   // One subscription for the whole screen; no per-label layout measurements.
   // Small phones retain readable body text; tablet text grows only slightly.
   const scale = Math.max(0.88, Math.min(1.08, width / 360));

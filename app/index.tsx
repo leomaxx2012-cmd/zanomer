@@ -21,6 +21,7 @@ import { SellerOptions } from "../components/SellerOptions";
 import { ListingPhotos } from "../components/ListingPhotos";
 import { emptySaleDetails, saleDetails, storageLabels, transferLabels, plateCategories, hasSellerContacts, importKey, restoredSellerDraft, type SaleDetails } from "../lib/seller-listing";
 import { LivingBackdrop } from "../components/LivingBackdrop";
+import { useLayoutDimensions } from "../components/useLayoutDimensions";
 import { GlassReflection, glassStyles } from "../components/Glass";
 import { catalogSearchParams, readCatalogSearch, type CatalogSearch } from "../lib/catalog-navigation";
 import { linkedRegions, regionFromLink, regionLink } from "../lib/region-links";
@@ -40,7 +41,6 @@ import {
   StatusBar,
   StyleSheet,
   View,
-  useWindowDimensions,
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import * as Notifications from "expo-notifications";
@@ -362,7 +362,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const pathname = usePathname();
   const isCatalogRoute = pathname === "/catalog";
-  const { width: windowWidth, height: windowHeight, fontScale } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight, fontScale } = useLayoutDimensions();
   const compactLayout = windowWidth < 600 || windowWidth / fontScale < 430;
   const wideListingCards = !compactLayout && windowWidth / fontScale >= 900;
   const narrowCards = windowWidth / fontScale < 760;
