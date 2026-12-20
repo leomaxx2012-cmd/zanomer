@@ -3327,7 +3327,11 @@ export default function HomeScreen() {
           const sellerName = listingSellerName(item,currentUserId,profileName);
           const expanded = expandedListingIds.includes(item.id);
           const hasOwnerChat = item.isSiteListing && !!currentUserId && item.ownerId === currentUserId;
-          const price = <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[styles.offerPrice, wideListingCards && styles.offerPriceDesktop, item.price.length > 11 && styles.offerPriceLong, styles.offerPriceInRow]}>{item.price}</Text>;
+          const price = <Text allowFontScaling={false} responsive={Platform.OS !== "web" || !compactLayout}
+            numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}
+            style={[styles.offerPrice, wideListingCards && styles.offerPriceDesktop,
+              (item.price.length > 11 || (compactLayout && Platform.OS === "web" && item.price.length >= 11)) && styles.offerPriceLong,
+              styles.offerPriceInRow]}>{item.price}</Text>;
           const ownerChat = hasOwnerChat ? <Pressable accessibilityRole="button" accessibilityLabel={`Личный чат по объявлению ${item.value}`} onPress={() => void openListingChats(item)} style={[styles.cardAction, styles.offerOwnerChat]}><Text numberOfLines={1} style={styles.cardActionText}>Личный чат</Text></Pressable> : null;
           const expandButton = (
             <Pressable testID="offer-expand" accessibilityRole="button" aria-expanded={expanded}
