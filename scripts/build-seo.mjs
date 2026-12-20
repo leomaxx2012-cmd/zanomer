@@ -27,9 +27,11 @@ for (const page of pages) {
 <link rel="icon" href="/favicon.ico">
 <style>
 :root { color-scheme: dark; font: 17px/1.6 system-ui,sans-serif; background: #151723; color: #f4f3fa; }
-body { margin: 0; } main, header, footer { max-width: 48rem; margin: auto; padding: 1rem 1.25rem; }
+body { margin: 0; padding: 0 12px; background: radial-gradient(ellipse at 12% 18%, #7353e046, transparent 56%), radial-gradient(ellipse at 95% 62%, #409eff35, transparent 50%); }
+main, header, footer { max-width: 48rem; margin: auto; padding: 1rem 1.25rem; }
+main { background: linear-gradient(132deg, #ffffff10, transparent 55%, #a9bdff13), #22263cc9; border: 1px solid #e5ecff38; border-top-color: #f0f6ff80; border-radius: 24px; box-shadow: inset 0 1px 2px #ffffff38, 0 12px 30px -12px #02051e47; -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
 a { color: #d5c8ff; } h1 { line-height: 1.2; font-size: clamp(2rem,5vw,3rem); }
-.cta { display: inline-block; padding: .6rem 1rem; background: #513c93; border-radius: .5rem; color: white; }
+.cta { display: inline-block; padding: .6rem 1rem; background: linear-gradient(116deg, #725bd2, #5845c7 52%, #455eca); border: 1px solid #9282f2; border-top-color: #c4bbff; border-radius: 24px; box-shadow: inset 0 1px 2px #ffffff55, 0 5px 15px -6px #4334ad98; color: white; }
 </style>
 </head>
 <body>

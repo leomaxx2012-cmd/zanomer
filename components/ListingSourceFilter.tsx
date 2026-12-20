@@ -4,6 +4,7 @@ import {Pressable} from './ActionPressable';
 import {Text} from './ResponsiveText';
 import {FilterSection} from './FilterSection';
 import {useTheme} from './AppTheme';
+import {glassStyles} from './Glass';
 import {groupListingSources, listingSourceLabel, type ListingSourceOption} from '../lib/listing-sources';
 
 type Props = {options: readonly ListingSourceOption[]; selected: readonly string[]; onChange: (ids: string[]) => void};
@@ -11,6 +12,7 @@ const channelWord = (count: number) => count%100>=11&&count%100<=14?'канал�
 
 export function ListingSourceFilter({options, selected, onChange}: Props) {
   const {theme} = useTheme();
+  const glass = glassStyles(theme);
   const {direct, groups} = useMemo(() => groupListingSources([
     ...options,
     ...selected.filter(id => !options.some(option => option.id === id)).map(id => ({id,label:listingSourceLabel(id),count:0})),
@@ -20,7 +22,7 @@ export function ListingSourceFilter({options, selected, onChange}: Props) {
     const active = selected.includes(option.id);
     return <Pressable key={option.id} accessibilityRole="button" accessibilityLabel={`${option.label}, ${option.count} объявлений`} accessibilityState={{selected:active}}
       onPress={() => onChange(active ? selected.filter(id => id !== option.id) : [...selected, option.id])}
-      style={[styles.option,{borderColor:active?theme.accent:theme.border,backgroundColor:active?theme.accentSurface:theme.surface}]}>
+      style={[styles.option,glass.control,{borderColor:active?theme.accent:theme.border,backgroundColor:active?theme.accentSurface:glass.control.backgroundColor}]}>
       <Text style={{color:active?theme.accent:theme.muted,fontSize:13,fontWeight:'800',lineHeight:19}}>{active?'✓ ':''}{option.label} · {option.count}</Text>
     </Pressable>;
   }
@@ -28,7 +30,7 @@ export function ListingSourceFilter({options, selected, onChange}: Props) {
     <Text style={[styles.hint,{color:theme.muted}]}>Можно выбрать источник целиком или отдельные региональные каналы.</Text>
     <View style={styles.options}>
       <Pressable accessibilityRole="button" accessibilityLabel="Все источники" accessibilityState={{selected:selected.length===0}} onPress={()=>onChange([])}
-        style={[styles.option,{borderColor:selected.length===0?theme.accent:theme.border,backgroundColor:selected.length===0?theme.accentSurface:theme.surface}]}>
+        style={[styles.option,glass.control,{borderColor:selected.length===0?theme.accent:theme.border,backgroundColor:selected.length===0?theme.accentSurface:glass.control.backgroundColor}]}>
         <Text style={{color:selected.length===0?theme.accent:theme.muted,fontSize:13,fontWeight:'800'}}>Все источники</Text>
       </Pressable>
       {direct.map(optionButton)}
@@ -43,7 +45,7 @@ export function ListingSourceFilter({options, selected, onChange}: Props) {
             <View style={styles.options}>
               {ids.length>1&&<Pressable accessibilityRole="button" accessibilityLabel={`Все каналы источника ${group.label}`} accessibilityState={{selected:allSelected}}
                 onPress={()=>onChange(allSelected?selected.filter(id=>!ids.includes(id)):[...new Set([...selected,...ids])])}
-                style={[styles.option,{borderColor:allSelected?theme.accent:theme.border,backgroundColor:allSelected?theme.accentSurface:theme.surface}]}>
+                style={[styles.option,glass.control,{borderColor:allSelected?theme.accent:theme.border,backgroundColor:allSelected?theme.accentSurface:glass.control.backgroundColor}]}>
                 <Text style={{color:allSelected?theme.accent:theme.muted,fontSize:13,fontWeight:'800'}}>{allSelected?'✓ ':''}Все каналы источника · {group.count}</Text>
               </Pressable>}
               {group.channels.map(optionButton)}

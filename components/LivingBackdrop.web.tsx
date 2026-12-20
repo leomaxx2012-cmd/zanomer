@@ -4,7 +4,10 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import type {BackdropTouch} from '../lib/backdrop-touch';
 const css=(background:string)=>`
 [data-testid="home-page"]{isolation:isolate;--pointer-x:50%;--pointer-y:30%;}
-.living-backdrop{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:0;z-index:-1;background:${background};}
+.living-backdrop{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:0;z-index:-1;
+  background:radial-gradient(ellipse 52% 62% at 15% 16%, #8566fa36, transparent),
+             radial-gradient(ellipse 46% 67% at 93% 48%, #409eff30, transparent),
+             radial-gradient(ellipse 47% 54% at 45% 99%, #9176ff24, transparent),${background};}
 .living-backdrop:after{content:"";position:absolute;inset:0;opacity:var(--pointer-glow,1);background:radial-gradient(450px circle at var(--pointer-x) var(--pointer-y),#986cff70 0%,#8e70ff38 35%,transparent 75%);}
 [data-testid="motion-card"]{transition:transform .2s ease;}
 @media(hover:hover) and (pointer:fine){[data-testid="motion-card"]:hover{transform:translateY(-4px);}}

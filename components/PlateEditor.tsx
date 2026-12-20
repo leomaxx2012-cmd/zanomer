@@ -2,6 +2,7 @@ import { Pressable } from './ActionPressable';
 import { Keyboard, StyleSheet, View } from 'react-native';
 import { PlateFace } from './PlateFace';
 import { useTheme } from './AppTheme';
+import { glassStyles } from './Glass';
 import {Text} from './ResponsiveText';
 import {platePositions, type PlatePosition} from '../lib/plate-editing';
 
@@ -22,6 +23,7 @@ type Props = {
 // These are buttons, so Android never opens a competing system keyboard.
 export function PlateEditor({vehicle,leftLetter,digits,rightLetters,region,onOpen,activePosition,keyboardOpen,onToggleKeyboard,onMove,labelPrefix='',sideInset=22}: Props) {
   const {theme} = useTheme();
+  const glass = glassStyles(theme);
   const open = (section: Section, index = 0) => { Keyboard.dismiss(); onOpen(section, index); };
   const prefix = (label: string) => labelPrefix ? `${labelPrefix}: ${label}` : label;
   const group = (section: PlatePosition['section'], label: string, value: string, left: number, top: number, width: number, height: number, count: number) =>
@@ -35,7 +37,7 @@ export function PlateEditor({vehicle,leftLetter,digits,rightLetters,region,onOpe
     const disabled=direction===-1?selected<=0:selected>=positions.length-1;
     return <Pressable accessibilityRole="button" accessibilityLabel={prefix(direction===-1?'Предыдущий символ номера':'Следующий символ номера')}
       accessibilityState={{disabled}} disabled={disabled} hitSlop={6} onPress={()=>onMove(direction)}
-      style={{width:sideInset-2,height:44,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:theme.border,borderRadius:9,opacity:disabled?0.3:1}}>
+      style={{...glass.control,width:sideInset-2,height:44,alignItems:'center',justifyContent:'center',borderRadius:16,opacity:disabled?0.3:1}}>
       <Text allowFontScaling={false} style={{fontSize:25,color:theme.accent}}>{direction===-1?'‹':'›'}</Text>
     </Pressable>;
   };

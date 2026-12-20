@@ -21,6 +21,7 @@ import { SellerOptions } from "../components/SellerOptions";
 import { ListingPhotos } from "../components/ListingPhotos";
 import { emptySaleDetails, saleDetails, storageLabels, transferLabels, plateCategories, hasSellerContacts, importKey, restoredSellerDraft, type SaleDetails } from "../lib/seller-listing";
 import { LivingBackdrop } from "../components/LivingBackdrop";
+import { GlassReflection, glassStyles } from "../components/Glass";
 import { catalogSearchParams, readCatalogSearch, type CatalogSearch } from "../lib/catalog-navigation";
 import { linkedRegions, regionFromLink, regionLink } from "../lib/region-links";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -2813,6 +2814,7 @@ export default function HomeScreen() {
       </Head>}
       <LivingBackdrop ref={backdropTouch} />
       <View style={[styles.header, compactLayout && styles.headerCompact]}>
+        <GlassReflection radius={0} />
         <View style={[styles.headerLowerRow, compactLayout && { gap: smallHeader ? 6 : 8 }]}>
           <Pressable accessibilityRole="button" accessibilityLabel="ЗаНомером — к поиску" onPress={() => { returnToSearch(); }} style={compactLayout ? styles.brandContainerCompact : styles.brandContainer}>
             <Image source={require("../assets/zanomer-logo.png")} resizeMode="contain" accessible={false} style={{width:48,height:48}} />
@@ -2851,6 +2853,7 @@ export default function HomeScreen() {
         <View style={styles.headerModalOverlay}>
           <Pressable accessibilityRole="button" accessibilityLabel="Закрыть горячие объявления" style={StyleSheet.absoluteFill} onPress={() => setHotExpanded(false)} />
           <View style={[styles.headerModalPanel, { maxHeight: windowHeight * 0.85 }]}>
+            <GlassReflection />
             <View style={styles.headerModalTitleRow}><Text style={styles.headerModalTitle}>🔥 Горячие объявления</Text><Pressable accessibilityRole="button" accessibilityLabel="Свернуть горячие объявления" onPress={() => setHotExpanded(false)} style={styles.headerModalClose}><Text style={styles.platePickerClose}>×</Text></Pressable></View>
             <ScrollView keyboardShouldPersistTaps="always" contentContainerStyle={styles.headerModalContent}>
               {hotPlates.length === 0 ? <Text style={styles.managementHint}>Пока нет горячих объявлений по выбранным параметрам.</Text> : hotPlates.map(plate => <Pressable key={plate.id} accessibilityRole="button" accessibilityLabel={`Открыть горячее объявление ${plate.value}`} onPress={() => { setHotExpanded(false); setSelectedPlate(plate); }} style={styles.headerHotCard}>
@@ -2866,6 +2869,7 @@ export default function HomeScreen() {
           <Pressable accessibilityRole="button" accessibilityLabel="Закрыть напоминание" style={StyleSheet.absoluteFill} onPress={() => setPaymentNoticeExpanded(false)} />
           {/* Keep the payment reminder readable without using it as a search snippet. */}
           <View {...(Platform.OS === "web" ? { dataSet: { nosnippet: "" } } : {})} style={[styles.headerModalPanel, { maxHeight: windowHeight * 0.85 }]}>
+            <GlassReflection />
             <View style={styles.headerModalTitleRow}><Text style={styles.headerModalTitle}>Напоминание</Text><Pressable accessibilityRole="button" accessibilityLabel="Свернуть напоминание" onPress={() => setPaymentNoticeExpanded(false)} style={styles.headerModalClose}><Text style={styles.platePickerClose}>×</Text></Pressable></View>
             <ScrollView contentContainerStyle={styles.headerModalContent}>
               <Text style={styles.numberPaymentNoticeTitle}>Оплата за номера через сайт не принимается</Text>
@@ -2876,13 +2880,14 @@ export default function HomeScreen() {
           </View>
         </View>
       </Modal>}
-      <ScrollView ref={catalogScrollRef} testID="main-scroll" onLayout={event => setMainViewportHeight(Math.ceil(event.nativeEvent.layout.height))} style={styles.mainScroll} contentContainerStyle={[styles.mainScrollContent, compactLayout && styles.mainScrollContentCompact, isLanding && {maxWidth:undefined, flexGrow:1}, { paddingBottom: navigationHeight + 40 }]} keyboardShouldPersistTaps="always" keyboardDismissMode="none" showsVerticalScrollIndicator={false}>
+      <ScrollView ref={catalogScrollRef} testID="main-scroll" onLayout={event => setMainViewportHeight(Math.ceil(event.nativeEvent.layout.height))} style={styles.mainScroll} contentContainerStyle={[styles.mainScrollContent, compactLayout && styles.mainScrollContentCompact, isLanding && {maxWidth:undefined, flexGrow:1}, { paddingBottom: navigationHeight + insets.bottom + 40 }]} keyboardShouldPersistTaps="always" keyboardDismissMode="none" showsVerticalScrollIndicator={false}>
 
       {authOpen && (
         <Modal transparent animationType="slide" onRequestClose={() => setAuthOpen(false)}>
           <Pressable style={styles.authOverlay} onPress={() => { setAuthOpen(false); setAuthMessage(""); }}>
           <ScrollView contentContainerStyle={styles.authScroll} keyboardShouldPersistTaps="handled">
           <Pressable onPress={(event) => event.stopPropagation()} style={styles.authPanel}>
+            <GlassReflection />
           <View style={styles.authHeader}>
             <Text style={styles.authTitle}>{isSignedIn && !(authMode === "signup" && authStep === 3) ? "Твой профиль" : authMode === "signup" && authStep === 3 ? "Придумай пароль" : authMode === "signup" ? "Регистрация в ЗаНомером" : authMode === "otp" ? "Вход по коду" : "Вход в ЗаНомером"}</Text>
             <Pressable
@@ -3038,6 +3043,7 @@ export default function HomeScreen() {
 
       <View testID="tab-content" style={{ width: "100%", minHeight: mainViewportHeight }}>
       {activeTab === "buy" && catalogOnly && <View style={styles.catalogOnlyToolbar}>
+        <GlassReflection />
         <Pressable onPress={returnToSearch} style={styles.catalogOnlyBack}>
           <Text style={styles.catalogOnlyBackText}>← Поиск</Text>
         </Pressable>
@@ -3062,6 +3068,7 @@ export default function HomeScreen() {
         </Pressable>
       </View>}
       {filterPanelOpen && <View style={styles.filterControlPanel}>
+        <GlassReflection />
         <View style={styles.filterControlGroup}>
           <ListingSourceFilter options={sourceOptions} selected={selectedSources} onChange={setSelectedSources} />
         </View>
@@ -3093,6 +3100,7 @@ export default function HomeScreen() {
         </FilterSection>
       </View>}
       <View style={[styles.searchArea, styles.landingSearchCard]}>
+        <GlassReflection radius={24} />
       <View style={[styles.searchHeading, (compactLayout || desktopCatalog) && styles.searchHeadingCompact]}>
         <View style={[styles.searchHeadingText, (compactLayout || desktopCatalog) && styles.searchHeadingTextCompact]}>
           <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.searchLabel}>Найди свой номер</Text>
@@ -3118,7 +3126,7 @@ export default function HomeScreen() {
         onOpen={(section,index) => { if (section === "region") setRegionPickerGroup(null); setPlateCharacterIndex(index); setPlatePicker(section); setPlateKeyboardOpen(section!=='region'); }} />
       {plateKeyboardOpen&&platePicker&&platePicker!=='region'&&<PlateKeyboard section={platePicker} value={(platePicker==='left'?leftLetter:platePicker==='digits'?digits:rightLetters)[plateCharacterIndex]??''} onChoose={choosePlatePart} onErase={erasePlatePart}/>}
       {!!compactRegion.names && <Text style={styles.searchRegionName}>{compactRegion.names}</Text>}
-      <Pressable testID="hero-search" accessibilityRole="button" onPress={() => openFilteredCatalog()} style={({pressed}) => [styles.findNumberButton, pressed && {opacity:0.85}]}><Text style={styles.findNumberText}>{catalogOnly ? "Применить фильтры" : "Найти номер"} →</Text></Pressable>
+      <Pressable testID="hero-search" accessibilityRole="button" onPress={() => openFilteredCatalog()} style={({pressed}) => [styles.findNumberButton, pressed && {opacity:0.85}]}><GlassReflection radius={24} /><Text style={styles.findNumberText}>{catalogOnly ? "Применить фильтры" : "Найти номер"} →</Text></Pressable>
       <Pressable onPress={resetSearchAndFilters} style={styles.searchResetButton} accessibilityLabel="Сбросить поиск и фильтры">
         <Text style={styles.searchResetButtonText}>↺ Сбросить фильтры</Text>
       </Pressable>
@@ -3127,6 +3135,7 @@ export default function HomeScreen() {
         <View style={[styles.regionPickerOverlay, { paddingTop: Math.min(compactLayout ? 210 : 150, Math.max(insets.top + 12, windowHeight * 0.2)), paddingBottom: Math.max(insets.bottom, 16) }]}>
           <Pressable accessibilityLabel="Закрыть выбор региона" style={StyleSheet.absoluteFill} onPress={() => setPlatePicker(null)} />
           <View style={[styles.platePickerPanel, styles.regionPickerPanel, styles.regionPickerModalPanel]}>
+            <GlassReflection />
             <View style={styles.platePickerTopRow}>
               <Text style={styles.platePickerTitle}>Выбери регион</Text>
               <Pressable accessibilityRole="button" accessibilityLabel="Закрыть выбор региона" onPress={closePlateKeypad} style={{minHeight:44,minWidth:64,justifyContent:"center",alignItems:"center"}}><Text style={styles.platePickerClose}>Готово ×</Text></Pressable>
@@ -3183,6 +3192,7 @@ export default function HomeScreen() {
         {!addOpen&&!!listingMessage&&<Text accessibilityLiveRegion="polite" style={styles.listingMessage}>{listingMessage}</Text>}
         {addOpen && (
           <View style={[styles.addPanel,{width:"100%",maxWidth:860,alignSelf:"center"}]}>
+            <GlassReflection />
             <Text style={styles.addPanelTitle}>Новое объявление</Text>
             {!profileName && <Text style={styles.addPanelHint}>Заполни номер и цену. Для публикации потребуется вход в аккаунт.</Text>}
             <Text style={styles.sellerDraftHint}>{draftMessage||"Черновик автоматически сохраняется на этом устройстве. Фотографии нужно добавить снова после перезагрузки страницы или приложения."}</Text>
@@ -3216,7 +3226,7 @@ export default function HomeScreen() {
               {!!listingMessage && <Text style={styles.listingMessage}>{listingMessage}</Text>}
               <View style={styles.addPanelActions}>
                 <Pressable onPress={() => { setListingPicker(null); setAddOpen(false); }} style={styles.cancelButton}><Text style={styles.cancelText}>Отмена</Text></Pressable>
-                <Pressable disabled={listingSubmitting} onPress={() => { if (!profileName) { setListingPicker(null); openAccount(); } else { void addListing(); } }} style={styles.publishButton}><Text style={styles.publishText}>{listingSubmitting?"Отправляем…":profileName ? "Отправить на проверку" : "Войти для публикации"}</Text></Pressable>
+                <Pressable disabled={listingSubmitting} onPress={() => { if (!profileName) { setListingPicker(null); openAccount(); } else { void addListing(); } }} style={styles.publishButton}><GlassReflection radius={18} /><Text style={styles.publishText}>{listingSubmitting?"Отправляем…":profileName ? "Отправить на проверку" : "Войти для публикации"}</Text></Pressable>
               </View>
             </>
           </View>
@@ -3297,6 +3307,7 @@ export default function HomeScreen() {
       </View>}
 
       {activeTab === "favorites" && <View style={styles.savedSearchesPanel}>
+        <GlassReflection />
         <Text style={styles.savedSearchesTitle}>Уведомления о поисках</Text>
         {savedSearches.length === 0 ? (
           <Text style={styles.savedSearchesEmpty}>Настрой номер в поиске и нажми «Сообщить, когда номер появится».</Text>
@@ -3359,8 +3370,7 @@ export default function HomeScreen() {
                 <View pointerEvents="none" style={styles.seriesHideButton}><Text style={styles.seriesHideButtonText}>⌃</Text></View>
               </Pressable>}
             <View testID="offer-shell" style={[styles.offerShell, wideListingCards && styles.offerShellDesktop, Platform.OS === "android" && styles.glassShell]}>
-              {Platform.OS === "android" && <Image accessible={false} fadeDuration={0}
-                source={require("../assets/offer-glass.png")} resizeMode="stretch" style={styles.glassReflection} />}
+              {Platform.OS === "android" && <GlassReflection radius={20} />}
               <View style={[styles.offerRow, compactLayout && styles.offerRowCompact, wideListingCards && styles.offerRowDesktop]}>
                 {!wideListingCards && expandButton}
                 {desktopWebCards ? (
@@ -3422,6 +3432,7 @@ export default function HomeScreen() {
 
       </View>
       <View testID="site-footer" style={styles.siteFooter} accessibilityRole="summary">
+        <GlassReflection />
         <Text style={[styles.siteFooterTitle,{color:theme.text}]}>ЗаНомером — поиск и размещение объявлений</Text>
         <View style={styles.siteFooterLinks}>
           {regionalSearchLinks.map(item =>
@@ -3482,6 +3493,7 @@ export default function HomeScreen() {
       <Modal visible={!!similarityPickerPlate} transparent animationType="fade" onRequestClose={() => setSimilarityPickerPlate(null)}>
         <Pressable style={styles.detailsOverlay} onPress={() => setSimilarityPickerPlate(null)}>
           <Pressable onPress={(event) => event.stopPropagation()} style={styles.similarityPanel}>
+            <GlassReflection />
             <View style={styles.detailsHeader}>
               <Text style={styles.detailsTitle}>Похожие номера</Text>
               <Pressable onPress={() => setSimilarityPickerPlate(null)} style={styles.chatClose}><Text style={styles.chatCloseText}>×</Text></Pressable>
@@ -3502,6 +3514,7 @@ export default function HomeScreen() {
         <View style={[styles.detailsOverlay, styles.sellerProfileOverlay, compactLayout && styles.sellerProfileOverlayCompact]}>
           <Pressable accessibilityLabel="Закрыть профиль" style={StyleSheet.absoluteFill} onPress={() => setSellerProfile(null)} />
           <View style={[styles.sellerProfilePanel, compactLayout && styles.sellerProfilePanelCompact]}>
+            <GlassReflection />
             <View style={styles.detailsHeader}>
               <View style={styles.sellerProfileHeading}><Text style={styles.detailsTitle}>{sellerProfile}</Text><Text style={styles.sellerProfileSubtitle}>{sellerProfileIsChannel ? "Канал объявлений" : "Профиль продавца"}</Text></View>
               <Pressable onPress={() => setSellerProfile(null)} hitSlop={12} style={styles.detailsClose}><Text style={styles.detailsCloseText}>×</Text></Pressable>
@@ -3524,6 +3537,7 @@ export default function HomeScreen() {
       <Modal visible={!!inAppNotice} transparent animationType="fade" onRequestClose={() => void dismissInAppNotice()}>
         <View style={styles.noticeOverlay}>
           <View style={styles.noticePanel}>
+            <GlassReflection />
             <Text style={styles.noticeIcon}>🔔</Text>
             <Text style={styles.noticeTitle}>{inAppNotice?.title}</Text>
             <Text style={styles.noticeBody}>{inAppNotice?.body}</Text>
@@ -3537,6 +3551,7 @@ export default function HomeScreen() {
         <Pressable style={styles.detailsOverlay} onPress={() => setSelectedPlate(null)}>
           <ScrollView contentContainerStyle={styles.detailsScroll}>
             <Pressable onPress={(event) => event.stopPropagation()} style={styles.detailsPanel}>
+              <GlassReflection />
               <View style={styles.detailsHeader}>
                 <View style={styles.flexibleHeading}>
                   <Text style={styles.detailsTitle}>Объявление</Text>
@@ -3640,6 +3655,7 @@ export default function HomeScreen() {
         <View style={[styles.detailsOverlay,{justifyContent:"center",paddingTop:insets.top+16,paddingBottom:insets.bottom+16}]}>
           <Pressable accessibilityRole="button" accessibilityLabel="Закрыть окно чатов" style={StyleSheet.absoluteFill} onPress={()=>setChatOpen(false)}/>
           <View style={[styles.chatPanel,{height:Math.max(1,Math.min(650,windowHeight-insets.top-insets.bottom-32)),flex:undefined,flexGrow:0,flexShrink:0,flexBasis:"auto"}]}>
+            <GlassReflection />
             <View style={styles.chatHeader}>
               {selectedPlate?.ownerId===currentUserId&&<Pressable accessibilityRole="button" accessibilityLabel="Назад к чатам объявления" onPress={()=>{setChatOpen(false);void openListingChats(selectedPlate);}} style={styles.chatClose}><Text style={styles.chatCloseText}>←</Text></Pressable>}
               <View style={styles.chatSellerMark}><Text style={styles.chatSellerMarkText}>З</Text></View>
@@ -3660,6 +3676,7 @@ export default function HomeScreen() {
         <View style={[styles.detailsOverlay,{justifyContent:"center",paddingTop:insets.top+16,paddingBottom:insets.bottom+16}]}>
           <Pressable accessibilityRole="button" accessibilityLabel="Закрыть окно чатов" style={StyleSheet.absoluteFill} onPress={()=>setChatsOpen(false)}/>
           <View style={[styles.dialogsPanel,{height:Math.max(1,Math.min(620,windowHeight-insets.top-insets.bottom-32)),flex:undefined,flexGrow:0,flexShrink:0,flexBasis:"auto"}]}>
+            <GlassReflection />
             <View style={styles.dialogsHeader}><Text style={[styles.dialogsTitle,{flex:1}]}>{chatListingScope?`Чаты · ${chatListingScope.value}`:"Диалоги"}</Text><Pressable onPress={() => setChatsOpen(false)} style={styles.chatClose}><Text style={styles.chatCloseText}>×</Text></Pressable></View>
             <Text style={styles.dialogsHint}>{chatListingScope?"Кто написал по этому объявлению. Выбери человека, чтобы прочитать переписку и ответить.":"Выбери собеседника или комментарий."}</Text>
             {!!chatMessage&&<Text accessibilityLiveRegion="polite" style={styles.authMessage}>{chatMessage}</Text>}
@@ -3681,6 +3698,7 @@ export default function HomeScreen() {
       <Modal visible={!!reportingMessage} transparent animationType="fade" onRequestClose={() => setReportingMessage(null)}>
         <Pressable style={styles.detailsOverlay} onPress={() => setReportingMessage(null)}>
           <Pressable onPress={(event) => event.stopPropagation()} style={styles.reportPanel}>
+            <GlassReflection />
             <View style={styles.dialogsHeader}><Text style={styles.dialogsTitle}>Пожаловаться</Text><Pressable onPress={() => setReportingMessage(null)} style={styles.chatClose}><Text style={styles.chatCloseText}>×</Text></Pressable></View>
             <Text style={styles.dialogsHint}>Ты жалуешься на пользователя, написавшего это сообщение. Модератор увидит причину и чат по этому объявлению. Не указывай личные данные.</Text>
             <Text style={styles.dialogsHint}>Причина жалобы: от 3 до 500 символов.</Text>
@@ -3694,6 +3712,7 @@ export default function HomeScreen() {
       <Modal visible={!!moderationReport} transparent animationType="slide" onRequestClose={() => setModerationReport(null)}>
         <Pressable style={styles.detailsOverlay} onPress={() => setModerationReport(null)}>
           <Pressable onPress={(event) => event.stopPropagation()} style={styles.chatPanel}>
+            <GlassReflection />
             <View style={styles.chatHeader}>
               <View style={styles.chatSellerMark}><Text style={styles.chatSellerMarkText}>⚑</Text></View>
               <View style={styles.chatHeaderText}><Text style={styles.chatTitle}>Жалоба на пользователя</Text><Text style={styles.chatSubtitle}>Причина: {moderationReport?.reason}</Text></View>
@@ -3727,6 +3746,7 @@ export default function HomeScreen() {
         <View style={[styles.detailsOverlay, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }]}>
           <ScrollView style={{width:"100%",maxWidth:440,maxHeight:"90%",flexGrow:0}} keyboardShouldPersistTaps="handled">
             <View style={[styles.reportPanel,{maxWidth:440}]}>
+              <GlassReflection />
               <Text style={styles.dialogsTitle}>Решение по жалобе</Text>
               <Text style={styles.managementStatus}>{banTarget?.participant==="reporter"?"Действие в отношении автора ложной жалобы":"Действие в отношении пользователя, на которого пожаловались"}</Text>
               <Pressable onPress={()=>{if(banTarget)void loadReportHistory(banTarget.id,banTarget.kind);}} style={styles.viewChatButton}><Text style={styles.viewChatButtonText}>Посмотреть историю обоих участников</Text></Pressable>
@@ -3759,6 +3779,7 @@ export default function HomeScreen() {
 
       <Modal visible={!!historyTarget} transparent animationType="slide" onRequestClose={()=>{historyRequest.current++;setHistoryTarget(null);}}>
         <View style={[styles.detailsOverlay,{paddingTop:insets.top+16,paddingBottom:insets.bottom+16}]}><View style={styles.chatPanel}>
+          <GlassReflection />
           <View style={styles.dialogsHeader}><Text style={styles.dialogsTitle}>История участников жалобы</Text><Pressable accessibilityLabel="Закрыть историю" onPress={()=>{historyRequest.current++;setHistoryTarget(null);}} style={styles.chatClose}><Text style={styles.chatCloseText}>×</Text></Pressable></View>
           <Text style={styles.dialogsHint}>Предупреждения и блокировки видны только модератору. Отклонение жалобы без наказания не добавляет запись.</Text>
           <ScrollView style={{flex:1}} contentContainerStyle={{gap:12,paddingVertical:12}} nestedScrollEnabled>
@@ -3783,6 +3804,7 @@ export default function HomeScreen() {
 
       <Modal visible={!!banNotice && banNotice.owner_id === currentUserId} transparent animationType="fade" onRequestClose={()=>{void dismissBanNotice();}}>
         <View style={styles.noticeOverlay}><View style={styles.noticePanel}>
+          <GlassReflection />
           <Text style={styles.noticeIcon}>!</Text><Text style={styles.noticeTitle}>{banNotice?.kind==="report-result"?"Результат вашей жалобы":banNotice?.kind==="warning"?"Предупреждение от модератора":"Ограничение общения"}</Text>
           <Text style={styles.noticeBody}>{banNotice?.reason}</Text>
           {banNotice?.kind==="report-result"?null:banNotice?.kind==="warning"?<Text style={styles.noticeBody}>Это предупреждение. Отправка сообщений и комментариев не ограничена этим решением.</Text>:<>
@@ -3797,6 +3819,7 @@ export default function HomeScreen() {
       <Modal visible={!!commentAction} transparent animationType="fade" onRequestClose={() => setCommentAction(null)}>
         <Pressable style={styles.detailsOverlay} onPress={() => setCommentAction(null)}>
           <Pressable onPress={(event) => event.stopPropagation()} style={styles.reportPanel}>
+            <GlassReflection />
             <View style={styles.dialogsHeader}><Text style={styles.dialogsTitle}>{commentAction?.author_name}</Text><Pressable onPress={() => setCommentAction(null)} style={styles.chatClose}><Text style={styles.chatCloseText}>×</Text></Pressable></View>
             <Text style={styles.dialogsHint}>Выбери действие для этого комментария.</Text>
             <Pressable onPress={() => { if (commentAction) void writeCommentAuthor(commentAction); }} style={styles.commentActionPrimary}><Text style={styles.commentActionPrimaryText}>✉ Написать лично</Text></Pressable>
@@ -3808,6 +3831,7 @@ export default function HomeScreen() {
       <Modal visible={!!reportingPublicComment} transparent animationType="fade" onRequestClose={() => setReportingPublicComment(null)}>
         <Pressable style={styles.detailsOverlay} onPress={() => setReportingPublicComment(null)}>
           <Pressable onPress={(event) => event.stopPropagation()} style={styles.reportPanel}>
+            <GlassReflection />
             <View style={styles.dialogsHeader}><Text style={styles.dialogsTitle}>Жалоба на комментарий</Text><Pressable onPress={() => setReportingPublicComment(null)} style={styles.chatClose}><Text style={styles.chatCloseText}>×</Text></Pressable></View>
             <Text style={styles.dialogsHint}>Администратор увидит жалобу и решит, ограничивать ли пользователя.</Text>
             <Text style={styles.dialogsHint}>Причина жалобы: от 3 до 500 символов.</Text>
@@ -3822,6 +3846,7 @@ export default function HomeScreen() {
         <View style={[styles.detailsOverlay, styles.paymentOverlay, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }]}>
           <Pressable accessibilityRole="button" accessibilityLabel="Закрыть условия покупки" style={StyleSheet.absoluteFill} onPress={() => setTestPayment(null)} />
           <View testID="payment-service-panel" style={[styles.paymentPanel, { height: Math.max(1, Math.min(windowHeight - insets.top - insets.bottom - 32, windowHeight * 0.88)) }]}>
+            <GlassReflection />
             <View style={[styles.detailsHeader, { flexShrink: 0 }]}>
               <View style={styles.flexibleHeading}><Text style={styles.paymentKicker}>ОПЛАТА</Text><Text style={styles.paymentTitle}>Оплата услуги</Text></View>
               <Pressable accessibilityRole="button" accessibilityLabel="Свернуть условия покупки" onPress={() => setTestPayment(null)} hitSlop={12} style={styles.detailsClose}><Text style={styles.detailsCloseText}>×</Text></Pressable>
@@ -3849,6 +3874,7 @@ export default function HomeScreen() {
         <View style={[styles.detailsOverlay, styles.sellerProfileOverlay]}>
           <Pressable accessibilityLabel="Закрыть информацию" style={StyleSheet.absoluteFill} onPress={closePaymentInfo} />
           <View style={[styles.legalPanel, { height: Math.max(360, Math.min(windowHeight - 32, windowHeight * 0.88)) }]}>
+            <GlassReflection />
             <View style={styles.detailsHeader}>
               <View style={{ flex: 1, minWidth: 0 }}><Text style={styles.paymentKicker}>ЗА НОМЕРОМ</Text><Text style={styles.requisitesTitle}>{legalDocument === "overview" ? "Информация" : legalDocumentDetails[legalDocument].title}</Text></View>
               <Pressable onPress={closePaymentInfo} hitSlop={12} style={styles.detailsClose}><Text style={styles.detailsCloseText}>×</Text></Pressable>
@@ -3944,6 +3970,7 @@ export default function HomeScreen() {
         <View style={[styles.regionPickerOverlay, { paddingTop: Math.min(compactLayout ? 210 : 150, Math.max(insets.top + 12, windowHeight * 0.2)), paddingBottom: Math.max(insets.bottom, 16) }]}>
           <Pressable accessibilityLabel="Закрыть выбор региона объявления" style={StyleSheet.absoluteFill} onPress={() => setListingPicker(null)} />
           <View style={[styles.platePickerPanel, styles.regionPickerPanel, styles.regionPickerModalPanel]}>
+            <GlassReflection />
             <View style={styles.platePickerTopRow}>
               <Text style={styles.platePickerTitle}>Выбери регион</Text>
               <Pressable accessibilityRole="button" accessibilityLabel="Закрыть выбор региона объявления" onPress={closePlateKeypad} style={{minHeight:44,minWidth:64,justifyContent:"center",alignItems:"center"}}><Text style={styles.platePickerClose}>Готово ×</Text></Pressable>
@@ -3966,12 +3993,13 @@ export default function HomeScreen() {
 
 
 
-      {SHOW_PAID_SERVICES && comparison.length > 0 && hasPlusSubscription && (activeTab === "buy" || activeTab === "favorites") && <View style={[styles.comparisonDock, { bottom: navigationHeight + 12, width: Math.min(windowWidth - 48, 600), left: (windowWidth - Math.min(windowWidth - 48, 600)) / 2 }]}>
+      {SHOW_PAID_SERVICES && comparison.length > 0 && hasPlusSubscription && (activeTab === "buy" || activeTab === "favorites") && <View style={[styles.comparisonDock, { bottom: navigationHeight + insets.bottom + 20, width: Math.min(windowWidth - 48, 600), left: (windowWidth - Math.min(windowWidth - 48, 600)) / 2 }]}>
         <Text style={styles.comparisonBarTitle}>{comparison.length}/4</Text>
         <Pressable disabled={comparison.length < 2} onPress={() => setComparisonOpen(true)} style={[styles.comparisonPrimary, { flex: 1 }, comparison.length < 2 && { opacity: 0.5 }]}><Text style={styles.comparisonPrimaryText}>{comparison.length < 2 ? "Выбери ещё номер" : "⇄ Сравнить выбранные"}</Text></Pressable>
         <Pressable accessibilityLabel="Очистить сравнение" onPress={() => setComparison([])}><Text style={styles.detailsCloseText}>×</Text></Pressable>
       </View>}
-      <View onLayout={event => setNavigationHeight(Math.ceil(event.nativeEvent.layout.height))} style={[styles.bottomNav, { paddingBottom: 8 + insets.bottom }]}>
+      <View onLayout={event => setNavigationHeight(Math.ceil(event.nativeEvent.layout.height))} style={[styles.bottomNav, { paddingBottom: 5, bottom: Math.max(8, insets.bottom) }]}>
+        <GlassReflection radius={30} />
         {([
           ["buy", "⌕", "Поиск объявлений", theme.info],
           ["sell", "＋", "Разместить объявление", theme.danger],
@@ -3985,15 +4013,17 @@ export default function HomeScreen() {
           {index + 1 < tabs.length && <View style={styles.navDivider} />}
         </View>)}
       </View>
-      {listingPreview&&<Modal transparent animationType="fade" onRequestClose={()=>setListingPreview(false)}><View style={[styles.regionPickerOverlay,{backgroundColor:"rgba(20,18,35,0.48)",justifyContent:"center",alignItems:"center",paddingVertical:24}]}><Pressable style={StyleSheet.absoluteFill} accessibilityLabel="Закрыть предпросмотр" onPress={()=>setListingPreview(false)}/><View style={[styles.addPanel,{width:"94%",maxWidth:650,maxHeight:"88%",alignSelf:"center"}]}><ScrollView keyboardShouldPersistTaps="handled"><Text style={styles.addPanelTitle}>Предпросмотр объявления</Text><Text style={styles.sellerDraftHint}>Так покупатель увидит твоё предложение после одобрения.</Text><View style={{width:listingVehicle==="motorcycle"?240:"100%",maxWidth:520,aspectRatio:listingVehicle==="motorcycle"?4/3:520/112,alignSelf:"center",marginVertical:16}}><PlateFace vehicle={listingVehicle} leftLetter={listingLeftLetter||"*"} digits={listingDigits||"***"} rightLetters={listingRightLetters||"**"} region={listingRegion||"*"}/></View><Text style={styles.offerPrice}>{Number(listingPrice.replace(/\D/g,""))?`${Number(listingPrice.replace(/\D/g,"")).toLocaleString("ru-RU")} ₽`:"Цена не указана"}</Text><Text style={styles.detailsValue}>{registrationRegionLabel(listingRegion)}</Text><View style={styles.sellerCategories}>{plateCategories(listingDigits,listingLeftLetter+listingRightLetters).map(label=><Text key={label} style={styles.sellerCategory}>{label}</Text>)}</View><Text style={styles.detailsComment}>{[listingDetails.negotiable?"Возможен торг":"",storageLabels[listingDetails.storage],transferLabels[listingDetails.transfer],listingDetails.sellerType==="dealer"?"Дилер":"Частный продавец"].filter(Boolean).join(" · ")}</Text><ListingPhotos urls={listingPhotoUris}/><Text style={styles.detailsComment}>{listingComment||"Описание пока не добавлено"}</Text><Pressable accessibilityRole="button" onPress={()=>setListingPreview(false)} style={styles.publishButton}><Text style={styles.publishText}>Вернуться к редактированию</Text></Pressable></ScrollView></View></View></Modal>}
-      {subscriptionToast && <Pressable onPress={() => setSubscriptionToast(false)} style={[styles.toast, /^(Не удалось|Войди|Лимит)/.test(subscriptionToastMessage) && styles.toastError, { bottom: navigationHeight + 12 }]}>
+      {listingPreview&&<Modal transparent animationType="fade" onRequestClose={()=>setListingPreview(false)}><View style={[styles.regionPickerOverlay,{backgroundColor:"rgba(20,18,35,0.48)",justifyContent:"center",alignItems:"center",paddingVertical:24}]}><Pressable style={StyleSheet.absoluteFill} accessibilityLabel="Закрыть предпросмотр" onPress={()=>setListingPreview(false)}/><View style={[styles.addPanel,{width:"94%",maxWidth:650,maxHeight:"88%",alignSelf:"center"}]}><ScrollView keyboardShouldPersistTaps="handled"><Text style={styles.addPanelTitle}>Предпросмотр объявления</Text><Text style={styles.sellerDraftHint}>Так покупатель увидит твоё предложение после одобрения.</Text><View style={{width:listingVehicle==="motorcycle"?240:"100%",maxWidth:520,aspectRatio:listingVehicle==="motorcycle"?4/3:520/112,alignSelf:"center",marginVertical:16}}><PlateFace vehicle={listingVehicle} leftLetter={listingLeftLetter||"*"} digits={listingDigits||"***"} rightLetters={listingRightLetters||"**"} region={listingRegion||"*"}/></View><Text style={styles.offerPrice}>{Number(listingPrice.replace(/\D/g,""))?`${Number(listingPrice.replace(/\D/g,"")).toLocaleString("ru-RU")} ₽`:"Цена не указана"}</Text><Text style={styles.detailsValue}>{registrationRegionLabel(listingRegion)}</Text><View style={styles.sellerCategories}>{plateCategories(listingDigits,listingLeftLetter+listingRightLetters).map(label=><Text key={label} style={styles.sellerCategory}>{label}</Text>)}</View><Text style={styles.detailsComment}>{[listingDetails.negotiable?"Возможен торг":"",storageLabels[listingDetails.storage],transferLabels[listingDetails.transfer],listingDetails.sellerType==="dealer"?"Дилер":"Частный продавец"].filter(Boolean).join(" · ")}</Text><ListingPhotos urls={listingPhotoUris}/><Text style={styles.detailsComment}>{listingComment||"Описание пока не добавлено"}</Text><Pressable accessibilityRole="button" onPress={()=>setListingPreview(false)} style={styles.publishButton}><GlassReflection radius={18} /><Text style={styles.publishText}>Вернуться к редактированию</Text></Pressable></ScrollView></View></View></Modal>}
+      {subscriptionToast && <Pressable onPress={() => setSubscriptionToast(false)} style={[styles.toast, /^(Не удалось|Войди|Лимит)/.test(subscriptionToastMessage) && styles.toastError, { bottom: navigationHeight + insets.bottom + 20 }]}>
         <Text style={styles.toastText}>{subscriptionToastMessage || (SHOW_PAID_SERVICES && hasPlusSubscription ? "✓ Подписка Плюс активна" : "✓ Сохранено")}</Text>
       </Pressable>}
     </SafeAreaView>
   );
 }
 
-const createStyles = (theme:Theme) => StyleSheet.create({
+const createStyles = (theme:Theme) => {
+  const glass = glassStyles(theme);
+  return StyleSheet.create({
   sellerDraftHint:{color:theme.muted,fontSize:12,lineHeight:19,marginVertical:10},
   sellerCategories:{flexDirection:"row",flexWrap:"wrap",gap:7,marginVertical:10},
   sellerCategory:{backgroundColor:theme.raised,color:theme.accent,fontSize:11,fontWeight:"700",paddingHorizontal:9,paddingVertical:5,borderRadius:8},
@@ -4006,12 +4036,12 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   brandContainerCompact: { width: 48, flexShrink: 0, alignItems: "center", justifyContent: "center" },
   headerHotButtonCompact: { flexGrow: 0, flexShrink: 0, width: 42, minWidth: 42, height: 42, marginLeft: "auto", paddingHorizontal: 0, paddingVertical: 0 },
   catalogSearchSummary: {alignSelf:"center",width:"100%",maxWidth:1100,paddingHorizontal:12,paddingVertical:12,color:theme.muted,fontSize:12,lineHeight:19},
-  landingStage: {position:"relative",backgroundColor:"transparent",borderRadius:0,marginTop:0,marginBottom:28,paddingHorizontal:0,paddingBottom:24,width:"100%",alignSelf:"center",overflow:"hidden"},
+  landingStage: {position:"relative",backgroundColor:"transparent",borderRadius:0,marginTop:0,marginBottom:28,paddingHorizontal:0,paddingBottom:24,width:"100%",alignSelf:"center",overflow:"visible"},
   landingStageCompact: {borderRadius:0,marginTop:0,marginBottom:24,paddingHorizontal:0,paddingBottom:16},
   landingSearchWrap: {maxWidth:780,alignSelf:"center",width:"100%",gap:12,paddingTop:16},
-  landingSearchCard: {maxWidth:780,width:"100%",marginTop:0,borderRadius:24,padding:24,shadowOpacity:0.1},
+  landingSearchCard: {maxWidth:780,width:"100%",marginTop:0,borderRadius:24,padding:24},
   searchAvailability: {color:theme.muted,fontSize:12,fontWeight:"700"},
-  findNumberButton: {backgroundColor:"#6551D3",borderRadius:14,minHeight:52,alignItems:"center",justifyContent:"center",marginTop:20},
+  findNumberButton: { ...glass.primary, borderRadius:24,minHeight:52,alignItems:"center",justifyContent:"center",marginTop:20},
   findNumberText: {color:theme.onPrimary,fontSize:17,fontWeight:"800"},
   landingFootnote: {color:theme.muted,fontSize:11,lineHeight:18,textAlign:"center",marginTop:6},
   introAction: { backgroundColor: "#282B3D", borderRadius: 12, paddingHorizontal: 20, paddingVertical: 12 },
@@ -4027,7 +4057,7 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   resultsHeading: { color: theme.text, fontSize: 20, fontWeight: "800", letterSpacing: -0.4 },
   resultsCaption: { color: theme.muted, fontSize: 11, marginTop: 4 },
 
-  numberPaymentNotice: { alignSelf: "center", width: "100%", maxWidth: 1100, backgroundColor: theme.raised, borderColor: theme.border, borderWidth: 2, borderRadius: 18, paddingHorizontal: 20, paddingVertical: 18, marginBottom: 16, marginTop: 8 },
+  numberPaymentNotice: { ...glass.control, alignSelf: "center", width: "100%", maxWidth: 1100, borderWidth: 2, borderRadius: 18, paddingHorizontal: 20, paddingVertical: 18, marginBottom: 16, marginTop: 8 },
   numberPaymentNoticeTitle: { color: theme.text, fontSize: 26, lineHeight: 32, fontWeight: "900", textAlign: "center" },
   numberPaymentNoticeTitleCompact: { fontSize: 21, lineHeight: 27 },
   noticeToggle: { minHeight: 48, justifyContent: "center", gap: 6 },
@@ -4036,7 +4066,7 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   channelLink: { color: theme.info },
   noticeToggleText: { color: theme.accent, fontSize: 13, lineHeight: 19, fontWeight: "700", textAlign: "center" },
   numberPaymentNoticeText: { color: theme.muted, fontSize: 14, lineHeight: 21, textAlign: "center", marginTop: 8 },
-  siteFooter: { alignSelf: "center", width: "100%", maxWidth: 1360, marginTop: 16, paddingBottom: 16, gap: 10 },
+  siteFooter: { ...glass.panel, padding: 20, alignSelf: "center", width: "100%", maxWidth: 1360, marginTop: 16, paddingBottom: 16, gap: 10 },
   siteFooterToggle: { alignSelf: "center", minHeight: 44, paddingHorizontal: 16, justifyContent: "center" },
   siteFooterToggleText: { color: theme.muted, fontSize: 12 },
   siteFooterTitle: { color: theme.text, fontSize: 15, fontWeight: "800" },
@@ -4050,11 +4080,11 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   backgroundGlowTop: { backgroundColor: theme.accentSurface, borderRadius: 999, height: 250, left: -50, opacity: 0.56, position: "absolute", top: 170, transform: [{ rotate: "-18deg" }], width: 250 },
   backgroundGlowRight: { backgroundColor: theme.accentSurface, borderRadius: 999, height: 390, opacity: 0.72, position: "absolute", right: -190, top: 235, width: 440 },
   backgroundGlowBottom: { backgroundColor: theme.accentSurface, borderRadius: 999, bottom: -270, height: 470, left: "18%", opacity: 0.58, position: "absolute", width: 550 },
-  header: { alignItems: "center", backgroundColor: theme.surface, borderBottomColor: theme.border, borderBottomWidth: 1, flexDirection: "column", marginHorizontal: -24, paddingBottom: 10, paddingHorizontal: 24, paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) + 10 : 10, zIndex: 10 },
+  header: { alignItems: "center", ...glass.bar, borderRadius: 0, borderWidth: 0, borderBottomWidth: 1, flexDirection: "column", marginHorizontal: -24, paddingBottom: 10, paddingHorizontal: 24, paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) + 10 : 10, zIndex: 10 },
   headerCompact: { alignItems: "stretch", gap: 4, paddingBottom: 6, paddingHorizontal: 12, paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) + 6 : 6 },
   headerTopRow: { flexDirection: "row", alignItems: "center", width: "100%", gap: 6 },
-  headerLowerRow: { flexDirection: "row", alignItems: "center", width: "100%", maxWidth: 1360, gap: 16, minHeight: 54 },
-  headerHotButton: { minWidth: 0, minHeight: 40, alignItems: "center", justifyContent: "center", paddingHorizontal: 15, paddingVertical: 9, backgroundColor: theme.raised, borderColor: headerIconColors.fire, borderWidth: 1.5, borderRadius: 12 },
+  headerLowerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", width: "100%", maxWidth: 1360, gap: 16, minHeight: 54 },
+  headerHotButton: { ...glass.control, minWidth: 0, minHeight: 40, alignItems: "center", justifyContent: "center", paddingHorizontal: 15, paddingVertical: 9, borderRadius: 12 },
   headerHotText: { color: theme.warning, fontSize: 12, lineHeight: 18, fontWeight: "700", textAlign: "center" },
   headerHotTextCompact: { fontSize: 22, lineHeight: 28 },
   headerUtilityColumn: { flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "flex-end" },
@@ -4064,16 +4094,16 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   headerProfileText: { color: headerIconColors.profile },
   headerProfileCompact: {width:40,minWidth:40,maxWidth:40,minHeight:40,paddingHorizontal:0,paddingVertical:0},
   headerAccountButton: { maxWidth: "100%", minWidth: 70, minHeight: 36, paddingVertical: 7, alignItems: "center" },
-  headerReminder: { minHeight: 36, alignItems: "center", justifyContent: "center", paddingHorizontal: 10, backgroundColor: theme.surface, borderColor: theme.accent, borderWidth: 1.5, borderRadius: 10 },
+  headerReminder: { ...glass.control, minHeight: 36, alignItems: "center", justifyContent: "center", paddingHorizontal: 10, borderRadius: 10 },
   headerReminderIcon: { fontSize: 21, lineHeight: 26, fontWeight: "900" },
   headerReminderText: { color: theme.accent, fontWeight: "700", fontSize: 11, lineHeight: 15 },
   headerModalOverlay: { flex: 1, justifyContent: "center", padding: 16, backgroundColor: "rgba(16,24,40,0.45)" },
-  headerModalPanel: { alignSelf: "center", width: "100%", maxWidth: 620, borderRadius: 22, backgroundColor: theme.surface, padding: 16, flexShrink: 1 },
+  headerModalPanel: { ...glass.modal, alignSelf: "center", width: "100%", maxWidth: 620, padding: 16, flexShrink: 1 },
   headerModalTitleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 8 },
   headerModalTitle: { flex: 1, color: theme.text, fontSize: 20, fontWeight: "900" },
   headerModalClose: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   headerModalContent: { gap: 12, paddingBottom: 8 },
-  headerHotCard: { borderWidth: 1, borderColor: theme.border, borderRadius: 14, padding: 12, backgroundColor: theme.surface },
+  headerHotCard: { ...glass.control, borderRadius: 14, padding: 12 },
   headerHotPlate: { flex: 0, flexBasis: "auto", width: "100%", height: 76, marginBottom: 10 },
   headerBrand: { flexGrow: 1, flexShrink: 1, minWidth: 0, paddingRight: 8 },
   headerBrandRow: { alignItems: "center", flexDirection: "row", gap: 7, minWidth: 0 },
@@ -4086,9 +4116,9 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   subtitle: { color: theme.muted, fontSize: 14, marginTop: 3 },
   subtitleCompact: { fontSize: 12, lineHeight: 16, marginTop: 2 },
   headerActions: { alignItems: "center", justifyContent: "center", flexDirection: "row", flexShrink: 0, gap: 6 },
-  requisitesHeaderButton: { alignItems: "center", backgroundColor: theme.raised, borderRadius: 14, height: 34, justifyContent: "center", width: 44 },
+  requisitesHeaderButton: { ...glass.control, alignItems: "center", borderRadius: 14, height: 34, justifyContent: "center", width: 44 },
   requisitesHeaderButtonText: { color: theme.accent, fontSize: 20, fontWeight: "900" },
-  chatsButton: { alignItems: "center", backgroundColor: theme.raised, borderColor: headerIconColors.chat, borderWidth: 1.5, borderRadius: 14, height: 34, justifyContent: "center", position: "relative", width: 44 },
+  chatsButton: { ...glass.control, alignItems: "center", borderRadius: 14, height: 34, justifyContent: "center", position: "relative", width: 44 },
   themeButton: { borderColor: headerIconColors.theme },
   chatsButtonText: { color: headerIconColors.chat, fontSize: 18 },
   chatBadge: { alignItems: "center", backgroundColor: "#F04438", borderColor: theme.border, borderRadius: 10, borderWidth: 2, justifyContent: "center", minHeight: 18, minWidth: 18, paddingHorizontal: 3, position: "absolute", right: -4, top: -4 },
@@ -4100,28 +4130,28 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   catalogHeroButtonTextActive: { color: theme.success },
   catalogHeroButtonHint: { color: theme.text, fontSize: 11, fontWeight: "700", marginTop: 3, textAlign: "center" },
   catalogHeroButtonHintActive: { color: theme.success },
-  accountButton: { backgroundColor: theme.raised, borderColor: theme.accent, borderRadius: 14, borderWidth: 1.5, minHeight: 44, justifyContent: "center", maxWidth: 150, paddingHorizontal: 12, paddingVertical: 9 },
+  accountButton: { ...glass.control, borderRadius: 14, minHeight: 44, justifyContent: "center", maxWidth: 150, paddingHorizontal: 12, paddingVertical: 9 },
   accountButtonCompact: { maxWidth: 110, paddingHorizontal: 10 },
   accountButtonText: { color: theme.accent, fontSize: 13, fontWeight: "800" },
-  savedButton: { backgroundColor: theme.raised, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 9 },
+  savedButton: { ...glass.control, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 9 },
   savedButtonText: { color: theme.muted, fontSize: 16, fontWeight: "700" },
   authOverlay: { backgroundColor: "rgba(16,24,40,0.48)", flex: 1 },
   authScroll: { flexGrow: 1, justifyContent: "center", padding: 20 },
-  authPanel: { alignSelf: "center", backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 18, borderWidth: 1, maxWidth: 440, padding: 16, width: "100%" },
+  authPanel: { ...glass.modal, alignSelf: "center", maxWidth: 440, padding: 16, width: "100%" },
   authHeader: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
   authTitle: { color: theme.text, fontSize: 16, fontWeight: "800" },
   authClose: { alignItems: "center", height: 30, justifyContent: "center", marginLeft: 12, width: 30 },
   authCloseText: { color: theme.muted, fontSize: 28, fontWeight: "400", lineHeight: 30 },
   authHint: { color: theme.muted, fontSize: 13, lineHeight: 18, marginTop: 5 },
   authRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "flex-end", marginTop: 10 },
-  authInput: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 10, borderWidth: 1, color: theme.text, fontSize: 14, marginTop: 8, paddingHorizontal: 11, paddingVertical: 9 },
-  authSubmit: { alignItems: "center", backgroundColor: "#155EEF", borderRadius: 10, flexGrow: 1, flexShrink: 1, minWidth: 0, maxWidth: "100%", justifyContent: "center", minHeight: 40, paddingHorizontal: 12, paddingVertical: 9 },
+  authInput: { ...glass.inset, borderRadius: 10, color: theme.text, fontSize: 14, marginTop: 8, paddingHorizontal: 11, paddingVertical: 9 },
+  authSubmit: { ...glass.primary, alignItems: "center", borderRadius: 10, flexGrow: 1, flexShrink: 1, minWidth: 0, maxWidth: "100%", justifyContent: "center", minHeight: 40, paddingHorizontal: 12, paddingVertical: 9 },
   authSubmitDisabled: { backgroundColor: theme.infoSurface },
   authSubmitText: { color: theme.onPrimary, fontSize: 13, fontWeight: "800", textAlign: "center" },
   authSwitch: { alignItems: "center", borderColor: theme.border, borderRadius: 10, borderWidth: 1, flexGrow: 1, flexShrink: 1, minWidth: 0, maxWidth: "100%", justifyContent: "center", minHeight: 40, paddingHorizontal: 10, paddingVertical: 10 },
   authSwitchText: { color: theme.muted, fontSize: 12, fontWeight: "700", textAlign: "center" },
   authMessage: { color: theme.warning, fontSize: 12, lineHeight: 17, marginTop: 8 },
-  managementButton: { alignItems: "center", backgroundColor: theme.raised, borderColor: theme.border, borderRadius: 10, borderWidth: 1, marginTop: 10, paddingVertical: 10 },
+  managementButton: { ...glass.control, alignItems: "center", borderRadius: 10, marginTop: 10, paddingVertical: 10 },
   managementButtonText: { color: theme.accent, fontSize: 13, fontWeight: "900" },
   managementPanel: { borderTopColor: theme.border, borderTopWidth: 1, marginTop: 12, paddingTop: 11 },
   managementTitle: { color: theme.text, fontSize: 14, fontWeight: "900", marginTop: 6 },
@@ -4129,7 +4159,7 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   reportReviewText: moderationReportLayout.text,
   reportReviewActions: moderationReportLayout.actions,
   managementHint: { color: theme.muted, fontSize: 12, lineHeight: 17, marginTop: 6 },
-  managementCard: { alignItems: "center", backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 11, borderWidth: 1, flexDirection: "row", justifyContent: "space-between", marginTop: 8, padding: 10 },
+  managementCard: { ...glass.control, alignItems: "center", borderRadius: 11, flexDirection: "row", justifyContent: "space-between", marginTop: 8, padding: 10 },
   managementOwnCard: { flexDirection: "column", alignItems: "stretch", gap: 8, width: "100%", minWidth: 0 },
   managementListingInfo: { width: "100%", minWidth: 0 },
   managementOwnActions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
@@ -4137,62 +4167,62 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   managementPlate: { color: theme.text, fontSize: 14, fontWeight: "900" },
   managementMeta: { color: theme.muted, fontSize: 11, marginTop: 2 },
   statsRow: { flexDirection: "row", gap: 7, marginVertical: 10 },
-  statCard: { alignItems: "center", backgroundColor: theme.raised, borderRadius: 10, flex: 1, paddingVertical: 8 },
+  statCard: { ...glass.control, alignItems: "center", borderRadius: 10, flex: 1, paddingVertical: 8 },
   statValue: { color: theme.accent, fontSize: 17, fontWeight: "900" },
   statLabel: { color: theme.muted, fontSize: 10, marginTop: 2 },
-  analyticsPanel: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 12, borderWidth: 1, marginTop: 14, padding: 11 },
+  analyticsPanel: { ...glass.panel, marginTop: 14, padding: 11 },
   analyticsHeader: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
   analyticsTitle: { color: theme.text, fontSize: 14, fontWeight: "900" },
   analyticsLive: { color: theme.success, fontSize: 10, fontWeight: "800" },
   analyticsHint: { color: theme.muted, fontSize: 10, lineHeight: 14, marginTop: 4 },
   analyticsMetrics: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 10 },
-  analyticsMetric: { alignItems: "center", backgroundColor: theme.surface, borderRadius: 9, flexGrow: 1, minWidth: "44%", paddingHorizontal: 7, paddingVertical: 8 },
+  analyticsMetric: { ...glass.control, alignItems: "center", borderRadius: 9, flexGrow: 1, minWidth: "44%", paddingHorizontal: 7, paddingVertical: 8 },
   analyticsMetricValue: { color: theme.accent, fontSize: 17, fontWeight: "900" },
   analyticsMetricLabel: { color: theme.muted, fontSize: 10, marginTop: 2 },
   analyticsSubtitle: { color: theme.accent, fontSize: 11, fontWeight: "900", marginTop: 11 },
-  analyticsRegionRow: { alignItems: "center", backgroundColor: theme.surface, borderRadius: 8, flexDirection: "row", justifyContent: "space-between", marginTop: 5, paddingHorizontal: 8, paddingVertical: 6 },
+  analyticsRegionRow: { ...glass.control, alignItems: "center", borderRadius: 8, flexDirection: "row", justifyContent: "space-between", marginTop: 5, paddingHorizontal: 8, paddingVertical: 6 },
   analyticsRegionName: { color: theme.muted, flex: 1, fontSize: 11, fontWeight: "700", paddingRight: 8 },
   analyticsRegionCount: { color: theme.accent, fontSize: 12, fontWeight: "900" },
   analyticsVehicleRow: { flexDirection: "row", flexWrap: "wrap", gap: 5, marginTop: 6 },
-  analyticsVehiclePill: { backgroundColor: theme.surface, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 6 },
+  analyticsVehiclePill: { ...glass.control, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 6 },
   analyticsVehicleText: { color: theme.muted, fontSize: 10, fontWeight: "800" },
   managementStatus: { color: theme.accent, fontSize: 11, fontWeight: "800", marginTop: 4 },
-  managementPriceInput: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 8, borderWidth: 1, color: theme.text, fontSize: 12, fontWeight: "800", minWidth: 112, paddingHorizontal: 8, paddingVertical: 7, textAlign: "right" },
-  editPriceButton: { backgroundColor: theme.raised, borderColor: theme.border, borderRadius: 8, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 7 },
+  managementPriceInput: { ...glass.inset, borderRadius: 8, color: theme.text, fontSize: 12, fontWeight: "800", minWidth: 112, paddingHorizontal: 8, paddingVertical: 7, textAlign: "right" },
+  editPriceButton: { ...glass.control, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7 },
   editPriceButtonText: { color: theme.info, fontSize: 11, fontWeight: "900" },
-  savePriceButton: { backgroundColor: theme.raised, borderColor: theme.border, borderRadius: 8, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 7 },
+  savePriceButton: { ...glass.control, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7 },
   savePriceButtonText: { color: theme.success, fontSize: 11, fontWeight: "900" },
   cancelPriceButton: { paddingHorizontal: 8, paddingVertical: 4 },
   cancelPriceButtonText: { color: theme.muted, fontSize: 10, fontWeight: "800" },
-  archiveButton: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 8, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 7 },
+  archiveButton: { ...glass.control, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7 },
   archiveButtonText: { color: theme.danger, fontSize: 11, fontWeight: "900" },
   reviewActions: { flexDirection: "row", flexWrap: "wrap", gap: 5 },
-  viewChatButton: { backgroundColor: theme.raised, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 7 },
+  viewChatButton: { ...glass.control, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 7 },
   viewChatButtonText: { color: theme.info, fontSize: 11, fontWeight: "900" },
-  approveButton: { backgroundColor: theme.raised, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 7 },
+  approveButton: { ...glass.control, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 7 },
   approveButtonText: { color: theme.success, fontSize: 11, fontWeight: "900" },
-  rejectButton: { backgroundColor: theme.surface, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 7 },
+  rejectButton: { ...glass.control, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 7 },
   rejectButtonText: { color: theme.danger, fontSize: 11, fontWeight: "900" },
   banButton: { alignItems: "center", backgroundColor: "#7A271A", borderRadius: 10, marginTop: 8, paddingHorizontal: 10, paddingVertical: 9 },
   banButtonText: { color: theme.onPrimary, fontSize: 12, fontWeight: "900" },
   logoutText: { color: theme.warning, fontSize: 13, fontWeight: "700", marginTop: 9 },
-  searchArea: { alignSelf: "center", backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 20, borderWidth: 1, maxWidth: 760, marginTop: 0, padding: 20, position: "relative", width: "100%" },
+  searchArea: { ...glass.panel, alignSelf: "center", maxWidth: 760, marginTop: 0, padding: 20, position: "relative", width: "100%" },
   searchHeading: { alignItems: "flex-start", flexDirection: "row", justifyContent: "space-between", marginBottom: 14, minWidth: 0 },
   searchHeadingCompact: { flexDirection: "column", alignItems: "stretch", gap: 12 },
   searchHeadingText: { flex: 1, flexShrink: 1, minWidth: 0, paddingRight: 8 },
   searchHeadingTextCompact: { flex: 0, width: "100%", paddingRight: 0 },
   searchLabel: { color: theme.text, fontSize: 20, fontWeight: "800" },
   searchHint: { color: theme.muted, fontSize: 12, lineHeight: 18, marginTop: 5 },
-  catalogCount: { alignItems: "center", justifyContent: "center", backgroundColor: theme.raised, borderRadius: 13, flexShrink: 1, minWidth: 96, minHeight: 64, paddingHorizontal: 12, paddingVertical: 9 },
+  catalogCount: { ...glass.control, alignItems: "center", justifyContent: "center", borderRadius: 13, flexShrink: 1, minWidth: 96, minHeight: 64, paddingHorizontal: 12, paddingVertical: 9 },
   catalogCountCompact: { width: "100%", minWidth: 0, flexDirection: "row", gap: 12 },
   catalogCountCaptionCompact: { flex: 1, minWidth: 0, textAlign: "left" },
   catalogCountText: { color: theme.accent, fontSize: 20, lineHeight: 26, fontWeight: "900" },
   catalogCountCaption: { color: theme.muted, fontSize: 12, lineHeight: 17, fontWeight: "700", textAlign: "center" },
   vehicleTabs: { alignItems: "stretch", flexDirection: "row", gap: 8, marginBottom: 15, width: "100%" },
-  vehicleTab: { alignItems: "center", backgroundColor: theme.raised, borderColor: theme.border, borderRadius: 16, borderWidth: 1, flex: 1, flexDirection: "row", gap: 6, justifyContent: "center", minWidth: 0, paddingHorizontal: 10, paddingVertical: 11 },
+  vehicleTab: { ...glass.control, alignItems: "center", borderRadius: 20, flex: 1, flexDirection: "row", gap: 6, justifyContent: "center", minWidth: 0, paddingHorizontal: 10, paddingVertical: 11 },
   // На телефоне пиктограмма над подписью, но высота кнопки остаётся прежней.
   vehicleTabCompact: { flexDirection: "column", gap: 1, justifyContent: "center", paddingHorizontal: 6, paddingVertical: 4 },
-  vehicleTabActive: { backgroundColor: "#5143C2", borderColor: theme.accentBorder },
+  vehicleTabActive: { ...glass.primary },
   vehicleIcon: { fontSize: 18 },
   vehicleIconCompact: { fontSize: 16 },
   trailerIcon: { height: 18, marginRight: 2, position: "relative", width: 27 },
@@ -4222,11 +4252,11 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   plateDivider: { backgroundColor: "#252525", alignSelf: "stretch", width: 2 },
   quickFiltersTitle: { color: theme.muted, fontSize: 14, fontWeight: "900", marginTop: 16 },
   quickFilters: { flexDirection: "row", flexWrap: "wrap", gap: 9, paddingBottom: 3, paddingTop: 9, width: "100%" },
-  quickSelect: { alignItems: "center", backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 18, borderWidth: 1, flexDirection: "row", gap: 5, paddingHorizontal: 15, paddingVertical: 11 },
+  quickSelect: { ...glass.control, alignItems: "center", borderRadius: 18, flexDirection: "row", gap: 5, paddingHorizontal: 15, paddingVertical: 11 },
   quickSelectText: { color: theme.accent, fontSize: 13, fontWeight: "900" },
   quickSelectChevron: { color: theme.accent, fontSize: 14, fontWeight: "900" },
-  quickFilter: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 18, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 11 },
-  quickFilterActive: { backgroundColor: "#5143C2", borderColor: theme.accentBorder },
+  quickFilter: { ...glass.control, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 11 },
+  quickFilterActive: { ...glass.primary },
   quickFilterText: { color: theme.accent, fontSize: 13, fontWeight: "800" },
   quickFilterTextActive: { color: theme.onPrimary },
   regionCodeBox: { alignItems: "center", flex: 1, paddingVertical: 12, justifyContent: "center", minWidth: 0 },
@@ -4240,12 +4270,12 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   advancedButtonText: { color: theme.info, fontSize: 14, fontWeight: "700" },
   advancedChevron: { color: theme.info, fontSize: 22, fontWeight: "600" },
   searchActions: { flexDirection: "row", gap: 9, marginTop: 12 },
-  searchResetButton: { alignItems: "center", backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 10, borderWidth: 1, justifyContent: "center", marginTop: 12, minHeight: 40, paddingHorizontal: 10, paddingVertical: 9 },
+  searchResetButton: { ...glass.control, alignItems: "center", borderRadius: 20, justifyContent: "center", marginTop: 12, minHeight: 40, paddingHorizontal: 10, paddingVertical: 9 },
   searchResetButtonText: { color: theme.muted, fontSize: 12, fontWeight: "700" },
-  saveSearchButton: { alignItems: "center", backgroundColor: "#5143C2", borderRadius: 13, flex: 1, justifyContent: "center", minHeight: 48, paddingHorizontal: 12, shadowColor: "#5143C2", shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.26, shadowRadius: 9 },
+  saveSearchButton: { ...glass.primary, alignItems: "center", borderRadius: 13, flex: 1, justifyContent: "center", minHeight: 48, paddingHorizontal: 12, shadowColor: "#5143C2", shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.26, shadowRadius: 9 },
   saveSearchButtonDisabled: { opacity: 0.72 },
   saveSearchText: { color: theme.onPrimary, fontSize: 14, fontWeight: "900" },
-  savedSearchesButton: { alignItems: "center", backgroundColor: theme.raised, borderRadius: 11, justifyContent: "center", minHeight: 42, paddingHorizontal: 11 },
+  savedSearchesButton: { ...glass.control, alignItems: "center", borderRadius: 11, justifyContent: "center", minHeight: 42, paddingHorizontal: 11 },
   savedSearchesText: { color: theme.muted, fontSize: 12, fontWeight: "700" },
   featuredSection: { marginTop: 18 },
   featuredHeading: { alignItems: "baseline", flexDirection: "row", justifyContent: "space-between", marginBottom: 9 },
@@ -4257,7 +4287,7 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   featuredPrice: { color: theme.warning, fontSize: 14, fontWeight: "800", marginTop: 7 },
   featuredMeta: { color: theme.text, fontSize: 11, marginTop: 4 },
   noHotOffers: { backgroundColor: theme.raised, borderColor: theme.border, borderRadius: 13, borderWidth: 1, color: theme.warning, fontSize: 12, fontWeight: "700", paddingHorizontal: 13, paddingVertical: 11 },
-  savedSearchesPanel: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 14, borderWidth: 1, marginTop: 9, padding: 12 },
+  savedSearchesPanel: { ...glass.panel, marginTop: 9, padding: 12 },
   savedSearchesTitle: { color: theme.text, fontSize: 14, fontWeight: "800", textAlign: "center" },
   savedSearchesEmpty: { color: theme.muted, fontSize: 13, lineHeight: 19, marginTop: 6, textAlign: "center" },
   savedSearchRow: { alignItems: "center", borderTopColor: theme.border, borderTopWidth: 1, flexDirection: "row", gap: 8, marginTop: 9, paddingTop: 9 },
@@ -4265,41 +4295,41 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   savedSearchName: { color: theme.info, fontSize: 14, fontWeight: "700" },
   savedSearchHint: { color: theme.muted, fontSize: 11, marginTop: 2 },
   savedSearchRemove: { color: theme.muted, fontSize: 27, lineHeight: 27 },
-  addPanel: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 16, borderWidth: 1, marginTop: 12, padding: 14 },
+  addPanel: { ...glass.panel, marginTop: 12, padding: 14 },
   addPanelTitle: { color: theme.text, fontSize: 17, fontWeight: "800" },
   addPanelHint: { color: theme.muted, fontSize: 13, lineHeight: 18, marginTop: 7 },
   listingTypeLabel: { color: theme.muted, fontSize: 12, fontWeight: "800", marginTop: 12 },
   listingVehicleTabs: { flexDirection: "row", gap: 7, marginTop: 7 },
-  listingVehicleTab: { alignItems: "center", backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 9, borderWidth: 1, flex: 1, paddingHorizontal: 6, paddingVertical: 9 },
-  listingVehicleTabActive: { backgroundColor: "#5143C2", borderColor: theme.accentBorder },
+  listingVehicleTab: { ...glass.control, alignItems: "center", borderRadius: 9, flex: 1, paddingHorizontal: 6, paddingVertical: 9 },
+  listingVehicleTabActive: { ...glass.primary },
   listingVehicleTabText: { color: theme.muted, fontSize: 12, fontWeight: "800" },
   listingVehicleTabTextActive: { color: theme.onPrimary },
   listingFormatHint: { color: theme.muted, fontSize: 11, lineHeight: 16, marginTop: 6 },
   addPlateRow: { flexDirection: "row", gap: 7, marginTop: 11 },
   addMotoPlateRow: { alignSelf: "center", flexDirection: "column", width: 220, maxWidth: "100%" },
-  addSmallInput: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 10, borderWidth: 1, color: theme.text, fontSize: 18, fontWeight: "800", paddingHorizontal: 10, paddingVertical: 10, textAlign: "center", width: 55 },
-  addDigitsInput: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 10, borderWidth: 1, color: theme.text, flex: 1, fontSize: 18, fontWeight: "800", paddingHorizontal: 10, paddingVertical: 10, textAlign: "center" },
-  addLettersInput: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 10, borderWidth: 1, color: theme.text, fontSize: 18, fontWeight: "800", paddingHorizontal: 10, paddingVertical: 10, textAlign: "center", width: 76 },
-  addInput: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 10, borderWidth: 1, color: theme.text, fontSize: 14, marginTop: 9, paddingHorizontal: 11, paddingVertical: 10 },
-  photoPickerButton: { alignItems: "center", backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 11, borderWidth: 1, marginTop: 10, paddingVertical: 11 },
+  addSmallInput: { ...glass.inset, borderRadius: 10, color: theme.text, fontSize: 18, fontWeight: "800", paddingHorizontal: 10, paddingVertical: 10, textAlign: "center", width: 55 },
+  addDigitsInput: { ...glass.inset, borderRadius: 10, color: theme.text, flex: 1, fontSize: 18, fontWeight: "800", paddingHorizontal: 10, paddingVertical: 10, textAlign: "center" },
+  addLettersInput: { ...glass.inset, borderRadius: 10, color: theme.text, fontSize: 18, fontWeight: "800", paddingHorizontal: 10, paddingVertical: 10, textAlign: "center", width: 76 },
+  addInput: { ...glass.inset, borderRadius: 10, color: theme.text, fontSize: 14, marginTop: 9, paddingHorizontal: 11, paddingVertical: 10 },
+  photoPickerButton: { ...glass.control, alignItems: "center", borderRadius: 11, marginTop: 10, paddingVertical: 11 },
   photoPickerText: { color: theme.accent, fontSize: 13, fontWeight: "800" },
   listingPhotoPreview: { alignSelf: "center", borderRadius: 12, height: 150, marginTop: 10, width: "100%" },
-  listingPickerPanel: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 13, borderWidth: 1, marginTop: 9, padding: 11 },
+  listingPickerPanel: { ...glass.modal, marginTop: 9, padding: 11 },
   listingPickerHeader: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "space-between" },
   listingPickerTitle: { color: theme.text, fontSize: 13, fontWeight: "900" },
   listingPickerDone: { color: theme.accent, fontSize: 13, fontWeight: "900" },
   listingPickerOptions: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 9 },
-  listingPickerOption: { alignItems: "center", backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 9, borderWidth: 1, minHeight: 44, justifyContent: "center", minWidth: 44, padding: 6 },
-  listingPickerErase: { backgroundColor: theme.surface, borderColor: theme.border },
+  listingPickerOption: { ...glass.control, alignItems: "center", borderRadius: 9, minHeight: 44, justifyContent: "center", minWidth: 44, padding: 6 },
+  listingPickerErase: { ...glass.control },
   listingPickerOptionText: { color: theme.accent, fontSize: 14, fontWeight: "900" },
   listingRegionRow: { alignItems: "center", flexDirection: "row", gap: 8 },
   listingRegionInput: { flex: 1 },
-  listingRegionButton: { backgroundColor: theme.raised, borderColor: theme.border, borderRadius: 10, borderWidth: 1, marginTop: 9, paddingHorizontal: 11, paddingVertical: 11 },
+  listingRegionButton: { ...glass.control, borderRadius: 10, marginTop: 9, paddingHorizontal: 11, paddingVertical: 11 },
   listingRegionButtonText: { color: theme.accent, fontSize: 12, fontWeight: "900" },
-  listingRegionPicker: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 13, borderWidth: 1, marginTop: 8, padding: 11 },
+  listingRegionPicker: { ...glass.modal, marginTop: 8, padding: 11 },
   listingRegionHint: { color: theme.muted, fontSize: 12, lineHeight: 17, marginTop: 5 },
   listingRegionOptions: { gap: 7, paddingTop: 9 },
-  listingRegionOption: { alignItems: "center", backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 9, borderWidth: 1, minWidth: 48, paddingHorizontal: 10, paddingVertical: 8 },
+  listingRegionOption: { ...glass.control, alignItems: "center", borderRadius: 9, minWidth: 48, paddingHorizontal: 10, paddingVertical: 8 },
   listingRegionOptionText: { color: theme.accent, fontSize: 12, fontWeight: "800" },
   listingRegionOptionHint: { color: theme.muted, fontSize: 10, marginTop: 2 },
   contactHint: { color: theme.muted, fontSize: 12, lineHeight: 17, marginTop: 13 },
@@ -4309,23 +4339,23 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   confirmTick: { color: theme.onPrimary, fontSize: 14, fontWeight: "900" },
   confirmText: { color: theme.muted, flex: 1, fontSize: 12, lineHeight: 17 },
   listingMessage: { color: theme.warning, fontSize: 12, fontWeight: "700", lineHeight: 17, marginTop: 10 },
-  moderationNotice: { backgroundColor: theme.raised, borderColor: theme.border, borderRadius: 12, borderWidth: 1, marginTop: 10, padding: 12 },
+  moderationNotice: { ...glass.control, borderRadius: 12, marginTop: 10, padding: 12 },
   moderationNoticeText: { color: theme.warning, fontSize: 13, fontWeight: "700", lineHeight: 19 },
   commentInput: { minHeight: 82, textAlignVertical: "top" },
   addPanelActions: { flexDirection: "row", gap: 9, justifyContent: "flex-end", marginTop: 12 },
   cancelButton: { alignItems: "center", borderColor: theme.border, borderRadius: 10, borderWidth: 1, justifyContent: "center", paddingHorizontal: 13, paddingVertical: 10 },
   cancelText: { color: theme.muted, fontSize: 13, fontWeight: "700" },
-  publishButton: { alignItems: "center", backgroundColor: "#155EEF", borderRadius: 10, justifyContent: "center", paddingHorizontal: 14, paddingVertical: 10 },
+  publishButton: { ...glass.primary, alignItems: "center", borderRadius: 18, justifyContent: "center", paddingHorizontal: 14, paddingVertical: 10 },
   publishText: { color: theme.onPrimary, fontSize: 13, fontWeight: "800" },
   sectionTitle: { color: theme.text, fontSize: 16, fontWeight: "700", marginTop: 22 },
   filterPanelTitleRow: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
   closeFiltersText: { color: theme.muted, fontSize: 12, fontWeight: "700", marginTop: 22 },
   filters: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
-  filter: { backgroundColor: theme.raised, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9 },
-  filterActive: { backgroundColor: "#155EEF" },
+  filter: { ...glass.control, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9 },
+  filterActive: { ...glass.primary },
   filterText: { color: theme.muted, fontSize: 13, fontWeight: "600" },
   filterTextActive: { color: theme.onPrimary },
-  platePickerPanel: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 16, borderWidth: 1, marginTop: 10, padding: 12, shadowColor: "#155EEF", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.12, shadowRadius: 12 },
+  platePickerPanel: { ...glass.modal, marginTop: 10, padding: 12, shadowColor: "#155EEF", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.12, shadowRadius: 12 },
   pickerCurrentValue: { color: theme.text, fontSize: 18, fontWeight: "900", marginBottom: 8, textAlign: "center" },
   regionPickerPanel: { alignSelf: "flex-end", borderColor: theme.border, maxWidth: "100%", shadowColor: "#5143C2", width: 380, zIndex: 20 },
   regionPickerPanelDesktop: { left: "100%", marginLeft: 185, marginTop: 0, position: "absolute", top: -308, zIndex: 50 },
@@ -4338,47 +4368,47 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   regionPickerHint: { color: theme.muted, fontSize: 12, lineHeight: 17 },
   regionPickerScroll: { flexGrow: 0, flexShrink: 1, minHeight: 0, maxHeight: 470 },
   regionPickerList: { gap: 7, paddingRight: 3 },
-  pickerOption: { alignItems: "center", backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 10, borderWidth: 1, justifyContent: "center", minHeight: 44, minWidth: 42, paddingHorizontal: 11, paddingVertical: 9 },
+  pickerOption: { ...glass.control, alignItems: "center", borderRadius: 10, justifyContent: "center", minHeight: 44, minWidth: 42, paddingHorizontal: 11, paddingVertical: 9 },
   regionPickerOption: { alignItems: "center", alignSelf: "stretch", flexDirection: "row", gap: 9, justifyContent: "space-between", minHeight: 50, paddingHorizontal: 15, paddingVertical: 11 },
   regionPickerOptionRight: { alignItems: "center", flexDirection: "row", gap: 10 },
   regionPickerCheck: { color: theme.muted, fontSize: 21, fontWeight: "900", lineHeight: 22, minWidth: 22, textAlign: "center" },
   regionPickerCheckActive: { color: theme.onPrimary },
-  pickerOptionActive: { backgroundColor: "#155EEF", borderColor: theme.border },
+  pickerOptionActive: { ...glass.primary },
   pickerOptionText: { color: theme.info, fontSize: 14, fontWeight: "900" },
   pickerOptionTextActive: { color: theme.onPrimary },
   regionPickerCount: { color: theme.muted, fontSize: 12, fontWeight: "900" },
   regionPickerCountActive: { color: theme.text },
   pickerStar: { backgroundColor: theme.accentSurface, borderColor: theme.border },
-  pickerErase: { backgroundColor: theme.surface, borderColor: theme.border },
+  pickerErase: { ...glass.control },
   listHeader: { alignItems: "center", alignSelf: "center", flexDirection: "row", flexWrap: "wrap", gap:10, justifyContent: "space-between", maxWidth: 1100, minWidth: 0, width: "100%" },
   listFilters: { alignSelf: "center", flexDirection: "row", flexWrap: "wrap", gap: 8, maxWidth: 1100, paddingBottom: 3, paddingTop: 10, width: "100%" },
-  filterControlPanel: { alignSelf: "center", backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 20, borderWidth: 1, marginTop: 14, maxWidth: 1100, padding: 16, width: "100%" },
-  catalogOnlyToolbar: { alignItems: "center", alignSelf: "center", backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 16, borderWidth: 1, flexDirection: "row", justifyContent: "space-between", marginTop: 12, maxWidth: 1100, padding: 11, width: "100%" },
-  catalogUpdateNotice: { alignSelf: "center", backgroundColor: theme.raised, borderColor: theme.border, borderRadius: 10, borderWidth: 1, marginTop: 8, maxWidth: 1100, paddingHorizontal: 12, paddingVertical: 7, width: "100%" },
+  filterControlPanel: { ...glass.panel, alignSelf: "center", marginTop: 14, maxWidth: 1100, padding: 16, width: "100%" },
+  catalogOnlyToolbar: { ...glass.panel, alignItems: "center", alignSelf: "center", flexDirection: "row", justifyContent: "space-between", marginTop: 12, maxWidth: 1100, padding: 11, width: "100%" },
+  catalogUpdateNotice: { ...glass.control, alignSelf: "center", borderRadius: 10, marginTop: 8, maxWidth: 1100, paddingHorizontal: 12, paddingVertical: 7, width: "100%" },
   catalogUpdateNoticeText: { color: theme.info, fontSize: 12, fontWeight: "800", textAlign: "center" },
   catalogSlowNotice: { alignSelf: "center", color: theme.warning, fontSize: 13, fontWeight: "800", marginHorizontal: 16, marginTop: 8, maxWidth: 1100, textAlign: "center" },
-  catalogOnlyBack: { backgroundColor: theme.raised, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9 },
+  catalogOnlyBack: { ...glass.control, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9 },
   catalogOnlyBackText: { color: theme.accent, fontSize: 13, fontWeight: "900" },
   catalogOnlyTitle: { color: theme.text, flex: 1, fontSize: 15, fontWeight: "900", marginHorizontal: 10, textAlign: "center" },
   catalogOnlyCount: { color: theme.accent, fontSize: 14, fontWeight: "900", minWidth: 24, textAlign: "right" },
   filterToolbar: { alignItems: "stretch", alignSelf: "center", flexDirection: "row", gap: 8, marginTop: 0, maxWidth: 780, width: "100%" },
-  filterToggle: { alignItems: "center", backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 14, borderWidth: 1, flex: 1, justifyContent: "center", paddingVertical: 11 },
+  filterToggle: { ...glass.control, alignItems: "center", borderRadius: 20, flex: 1, justifyContent: "center", paddingVertical: 11 },
   filterToggleText: { color: theme.accent, fontSize: 14, fontWeight: "900" },
-  resetFiltersButton: { alignItems: "center", backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 14, borderWidth: 1, justifyContent: "center", paddingHorizontal: 12, paddingVertical: 11 },
+  resetFiltersButton: { ...glass.control, alignItems: "center", borderRadius: 14, justifyContent: "center", paddingHorizontal: 12, paddingVertical: 11 },
   resetFiltersText: { color: theme.accent, fontSize: 12, fontWeight: "900" },
   filterControlGroup: { width: "100%" },
   filterControlTitleRow: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
   filterControlTitle: { color: theme.text, fontSize: 13, fontWeight: "900" },
   filterControlDivider: { backgroundColor: theme.raised, height: 1, marginTop: 12 },
-  listFilterButton: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 15, borderWidth: 1, paddingHorizontal: 13, paddingVertical: 9 },
-  listFilterButtonActive: { backgroundColor: "#5143C2", borderColor: theme.accentBorder },
+  listFilterButton: { ...glass.control, borderRadius: 15, paddingHorizontal: 13, paddingVertical: 9 },
+  listFilterButtonActive: { ...glass.primary },
   listFilterButtonText: { color: theme.muted, fontSize: 12, fontWeight: "800" },
   listFilterButtonTextActive: { color: theme.onPrimary },
-  loadMoreButton: { alignItems: "center", alignSelf: "center", backgroundColor: theme.raised, borderColor: theme.border, borderRadius: 14, borderWidth: 1, marginBottom: 18, marginTop: 4, paddingHorizontal: 16, paddingVertical: 11 },
+  loadMoreButton: { ...glass.control, alignItems: "center", alignSelf: "center", borderRadius: 14, marginBottom: 18, marginTop: 4, paddingHorizontal: 16, paddingVertical: 11 },
   loadMoreText: { color: theme.accent, fontSize: 13, fontWeight: "800" },
   catalogHeaderWithoutTitle: { justifyContent: "space-between", marginTop: 4, marginBottom: 12 },
   listTitle: { flex: 1, marginRight: 10, minWidth: 0 },
-  resultCount: { backgroundColor: theme.raised, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 6 },
+  resultCount: { ...glass.control, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 6 },
   resultCountText: { color: theme.accent, fontSize: 12, fontWeight: "900" },
   favoritesHeader: { flexDirection: "column", alignItems: "stretch", marginBottom: 12 },
   favoritesTitle: { width: "100%", minWidth: 0, marginRight: 0, textAlign: "center", fontSize: 20, lineHeight: 28 },
@@ -4393,7 +4423,6 @@ const createStyles = (theme:Theme) => StyleSheet.create({
     borderRadius: 20, backgroundColor: theme.surface + "CA", borderColor: theme.muted + "69",
     borderTopColor: "#E2E9FF8A", borderBottomColor: theme.info + "61", paddingLeft: 4,
   },
-  glassReflection: { ...StyleSheet.absoluteFillObject, width: "100%", height: "100%" },
   glassArrowButton: {
     width: 25, height: 25, borderRadius: 13, alignItems: "center", justifyContent: "center",
     backgroundColor: "#FFFFFF22", borderWidth: 1, borderColor: theme.muted + "66", borderTopColor: "#FFFFFFAB",
@@ -4432,30 +4461,30 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   offerActionText: { fontSize: 11, lineHeight: 15 },
   list: { gap: 12, paddingBottom: 96, paddingTop: 12 },
   listingItem: { gap: 6 },
-  listFilterPlacement: { alignSelf: "center", backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 16, borderWidth: 1, marginBottom: 12, maxWidth: 1100, padding: 12, width: "100%" },
+  listFilterPlacement: { ...glass.control, alignSelf: "center", borderRadius: 16, marginBottom: 12, maxWidth: 1100, padding: 12, width: "100%" },
   listFilterPlacementTitle: { color: theme.muted, fontSize: 14, fontWeight: "900", marginBottom: 8, textAlign: "center" },
   listFilterPlacementControls: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "center" },
   // Заголовок занимает всю ширину: он визуально отделяет серии и остаётся
   // по центру независимо от кнопки сворачивания справа.
-  seriesHeader: { alignItems: "center", alignSelf: "stretch", backgroundColor: theme.surface, borderColor: theme.accentBorder, borderRadius: 12, borderWidth: 2, flexDirection: "row", justifyContent: "center", marginHorizontal: 4, marginTop: 14, minHeight: 42, paddingHorizontal: 46, paddingVertical: 7, position: "relative" },
+  seriesHeader: { ...glass.control, alignItems: "center", alignSelf: "stretch", borderRadius: 12, flexDirection: "row", justifyContent: "center", marginHorizontal: 4, marginTop: 14, minHeight: 42, paddingHorizontal: 46, paddingVertical: 7, position: "relative" },
   seriesHeaderText: { color: theme.accent, fontSize: 12, fontWeight: "900" },
-  seriesHideButton: { alignItems: "center", backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 9, borderWidth: 1, height: 28, justifyContent: "center", position: "absolute", right: 6, width: 30 },
+  seriesHideButton: { ...glass.control, alignItems: "center", borderRadius: 9, height: 28, justifyContent: "center", position: "absolute", right: 6, width: 30 },
   seriesHideButtonText: { color: theme.accent, fontSize: 21, lineHeight: 23 },
-  restoreSeriesButton: { alignSelf: "center", backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 11, borderWidth: 1, marginTop: 10, paddingHorizontal: 12, paddingVertical: 8 },
+  restoreSeriesButton: { ...glass.control, alignSelf: "center", borderRadius: 11, marginTop: 10, paddingHorizontal: 12, paddingVertical: 8 },
   restoreSeriesButtonText: { color: theme.accent, fontSize: 12, fontWeight: "900" },
   catalogError: { alignSelf: "center", color: theme.warning, fontSize: 13, fontWeight: "600", marginHorizontal: 16, marginTop: 8, maxWidth: 1100, textAlign: "center" },
-  showMoreButton: { alignItems: "center", alignSelf: "center", backgroundColor: theme.surface, borderColor: theme.accentBorder, borderRadius: 14, borderWidth: 1, marginBottom: 24, marginTop: 6, maxWidth: 1100, paddingHorizontal: 20, paddingVertical: 14, width: "100%" },
+  showMoreButton: { ...glass.control, alignItems: "center", alignSelf: "center", borderRadius: 14, marginBottom: 24, marginTop: 6, maxWidth: 1100, paddingHorizontal: 20, paddingVertical: 14, width: "100%" },
   showMoreText: { color: theme.accent, fontSize: 15, fontWeight: "800" },
-  cardShell: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 22, borderWidth: 1, overflow: "hidden", shadowColor: "#5143C2", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.09, shadowRadius: 15 },
+  cardShell: { ...glass.control, borderRadius: 22, overflow: "hidden", shadowColor: "#5143C2", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.09, shadowRadius: 15 },
   card: { paddingHorizontal: 14, paddingTop: 14 },
-  hotSection: { width: "100%", maxWidth: 1100, alignSelf: "center", marginTop: 24, marginBottom: 24, padding: 16, borderRadius: 24, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, shadowColor: "#9A4B14", shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.06, shadowRadius: 14 },
+  hotSection: { ...glass.panel, width: "100%", maxWidth: 1100, alignSelf: "center", marginTop: 24, marginBottom: 24, padding: 16, shadowColor: "#9A4B14", shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.06, shadowRadius: 14 },
   hotHeading: { alignSelf: "stretch", alignItems: "center", justifyContent: "center", backgroundColor: theme.warningSurface, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 10, minHeight: 48, gap: 5 },
   hotToggleText: { color: theme.warning, fontSize: 13, lineHeight: 19, fontWeight: "700" },
   hotHeadingText: { color: theme.warning, fontSize: 17, fontWeight: "900", textAlign: "center" },
   hotCarousel: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 },
   hotDivider: { height: 1, backgroundColor: theme.warningSurface, alignSelf: "stretch", marginTop: 12, marginBottom: 4 },
   hotCarouselContent: { gap: 14, paddingVertical: 10, paddingHorizontal: 2 },
-  hotCard: { width: 260, padding: 12, borderRadius: 18, justifyContent: "center", backgroundColor: theme.surface, borderColor: theme.border, shadowColor: "#9A4B14", shadowOpacity: 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
+  hotCard: { ...glass.control, width: 260, padding: 12, borderRadius: 18, justifyContent: "center", shadowColor: "#9A4B14", shadowOpacity: 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
   hotCardPressed: { backgroundColor: theme.accentSurface, borderColor: theme.border, opacity: 0.9 },
   hotCardAccent: { position: "absolute", top: 0, left: 14, right: 14, height: 3, borderBottomLeftRadius: 4, borderBottomRightRadius: 4, backgroundColor: "#ED9D48" },
   hotPlateArea: { minHeight: 94, justifyContent: "center" },
@@ -4465,7 +4494,7 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   hotMotoPlate: { width: 120, height: 90, minHeight: 90, alignSelf: "center" },
   cardPlateMotorcycle: { flex: 0, flexBasis: "auto", flexGrow: 0, flexShrink: 0, width: 240, maxWidth: "100%", height: 180, minHeight: 180, alignSelf: "center", borderRadius: 0 },
   hotCardMeta: { borderTopWidth: 1, borderTopColor: theme.border, paddingTop: 10, marginTop: 4 },
-  hotArrow: { width: 32, height: 42, borderRadius: 14, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, alignItems: "center", justifyContent: "center" },
+  hotArrow: { ...glass.control, width: 32, height: 42, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   hotArrowText: { color: theme.warning, fontSize: 30, lineHeight: 34 },
   hotArrowDisabled: { opacity: 0.25 },
   cardMainRow: { alignItems: "stretch", flexDirection: "row", gap: 10, minWidth: 0 },
@@ -4487,50 +4516,50 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   cardRegionName: { flex: 1, minWidth: 0 },
   cardPublishedTop: { color: theme.muted, flexShrink: 0, fontSize: 10, lineHeight: 16, marginTop: 4, fontWeight: "700", textAlign: "right" },
   region: { color: theme.muted, fontSize: 12, lineHeight: 16, marginTop: 4 },
-  seriesBadge: { alignSelf: "flex-start", backgroundColor: theme.raised, borderColor: theme.border, borderRadius: 8, borderWidth: 1, marginTop: 5, maxWidth: "100%", paddingHorizontal: 7, paddingVertical: 3 },
+  seriesBadge: { ...glass.control, alignSelf: "flex-start", borderRadius: 8, marginTop: 5, maxWidth: "100%", paddingHorizontal: 7, paddingVertical: 3 },
   seriesBadgeText: { color: theme.info, fontSize: 10, fontWeight: "900" },
   seller: { color: theme.muted, fontSize: 12, marginTop: 0 },
   sellerLink: { color: theme.accent, textDecorationLine: "underline" },
   catalogRating: { alignSelf: "flex-start", backgroundColor: theme.accentSurface, borderColor: theme.border, borderRadius: 8, borderWidth: 1, marginTop: 6, maxWidth: "100%", paddingHorizontal: 7, paddingVertical: 3 },
   catalogRatingText: { color: theme.warning, fontSize: 10, fontWeight: "900" },
-  trustBadge: { alignSelf: "flex-start", backgroundColor: theme.raised, borderColor: theme.border, borderRadius: 10, borderWidth: 1, maxWidth: "100%", paddingHorizontal: 9, paddingVertical: 5 },
+  trustBadge: { ...glass.control, alignSelf: "flex-start", borderRadius: 10, maxWidth: "100%", paddingHorizontal: 9, paddingVertical: 5 },
   trustBadgeText: { color: theme.success, fontSize: 12, fontWeight: "900" },
   cardBadgesSpread: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 8 },
   cardButtonsSpread: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
   cardFooter: { borderTopColor: theme.border, borderTopWidth: 1, minHeight: 44, justifyContent: "center", marginTop: 12, paddingBottom: 8, paddingHorizontal: 0, paddingTop: 8 },
   cardBottomRow: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 8, minWidth: 0 },
   price: { color: theme.success, flexShrink: 0, fontSize: 17, fontWeight: "900" },
-  catalogSourceBadge: { backgroundColor: theme.raised, borderRadius: 9, flexShrink: 1, maxWidth: 126, paddingHorizontal: 7, paddingVertical: 4 },
+  catalogSourceBadge: { ...glass.control, borderRadius: 9, flexShrink: 1, maxWidth: 126, paddingHorizontal: 7, paddingVertical: 4 },
   catalogSourceText: { color: theme.accent, fontSize: 10, fontWeight: "900" },
-  sourceButton: { alignSelf: "flex-start", backgroundColor: "#5C4EC5", borderRadius: 10, maxWidth: "100%", minHeight: 38, paddingHorizontal: 14, paddingVertical: 9 },
+  sourceButton: { ...glass.primary, alignSelf: "flex-start", borderRadius: 10, maxWidth: "100%", minHeight: 38, paddingHorizontal: 14, paddingVertical: 9 },
   sourceButtonText: { color: theme.onPrimary, fontSize: 13, lineHeight: 19, textAlign: "center", fontWeight: "700" },
   cardPrimaryActionCompact: { alignItems: "center", width: "100%" },
-  similarButton: { alignSelf: "flex-start", backgroundColor: theme.raised, borderRadius: 10, maxWidth: "100%", minHeight: 38, paddingHorizontal: 14, paddingVertical: 9 },
+  similarButton: { ...glass.control, alignSelf: "flex-start", borderRadius: 10, maxWidth: "100%", minHeight: 38, paddingHorizontal: 14, paddingVertical: 9 },
   similarButtonWideCompact: { alignItems: "center", width: "100%" },
   similarButtonText: { color: theme.accent, fontSize: 13, fontWeight: "700" },
   cardActions: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10 },
-  cardAction: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 10, borderWidth: 1, minHeight: 38, paddingHorizontal: 12, paddingVertical: 9 },
+  cardAction: { ...glass.control, borderRadius: 10, minHeight: 38, paddingHorizontal: 12, paddingVertical: 9 },
   cardShareActionCompact: { alignItems: "center", minWidth: 122 },
   cardShareActionChannelCompact: { alignItems: "center", width: "100%" },
   cardActionText: { color: theme.muted, fontSize: 12, fontWeight: "700" },
   cardActionLiked: { backgroundColor: theme.surface, borderColor: theme.border },
   cardActionLikedText: { color: theme.danger },
-  heart: { alignItems: "center", backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 14, borderWidth: 1, height: 42, justifyContent: "center", marginLeft: 2, width: 46 },
+  heart: { ...glass.control, alignItems: "center", borderRadius: 14, height: 42, justifyContent: "center", marginLeft: 2, width: 46 },
   heartText: { color: theme.muted, fontSize: 30, lineHeight: 32 },
   heartActive: { color: theme.danger, fontSize: 30, lineHeight: 32 },
   empty: { alignSelf: "center", color: theme.muted, fontSize: 15, paddingTop: 24, textAlign: "center", width: "100%" },
   tabScroll: { width: "100%", maxWidth:980, alignSelf:"center" },
   tabScrollContent: { paddingBottom: 102 },
-  sellIntro: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 18, borderWidth: 1, marginTop: 10, padding: 18 },
+  sellIntro: { ...glass.panel, marginTop: 10, padding: 18 },
   sellTitle: { color: theme.text, fontSize: 21, fontWeight: "800" },
   sellHint: { color: theme.muted, fontSize: 14, lineHeight: 20, marginTop: 7 },
-  sellButton: { alignItems: "center", backgroundColor: "#155EEF", borderRadius: 13, marginTop: 18, paddingVertical: 14 },
+  sellButton: { ...glass.primary, alignItems: "center", borderRadius: 13, marginTop: 18, paddingVertical: 14 },
   sellButtonText: { color: theme.onPrimary, fontSize: 15, fontWeight: "800" },
-  boostCard: { backgroundColor: theme.raised, borderColor: theme.border, borderRadius: 16, borderWidth: 1, marginTop: 12, padding: 15 },
+  boostCard: { ...glass.control, borderRadius: 16, marginTop: 12, padding: 15 },
   boostTitle: { color: theme.warning, fontSize: 16, fontWeight: "800" },
   boostText: { color: theme.warning, fontSize: 13, lineHeight: 19, marginTop: 5 },
   priceRow: { flexDirection: "row", gap: 9, marginTop: 13 },
-  priceOption: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 12, borderWidth: 1, flex: 1, padding: 10 },
+  priceOption: { ...glass.control, borderRadius: 12, flex: 1, padding: 10 },
   priceTitle: { color: theme.warning, fontSize: 12, fontWeight: "700" },
   priceValue: { color: theme.warning, fontSize: 18, fontWeight: "900", marginTop: 4 },
   priceTerm: { color: theme.warning, fontSize: 11, marginTop: 2 },
@@ -4541,19 +4570,19 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   emptyTabIcon: { fontSize: 34 },
   emptyTabTitle: { color: theme.text, fontSize: 21, fontWeight: "800", marginTop: 12, textAlign: "center" },
   emptyTabText: { color: theme.muted, fontSize: 14, lineHeight: 20, marginTop: 7, textAlign: "center" },
-  premiumCard: { alignSelf: "stretch", backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1, borderRadius: 18, marginTop: 18, padding: 18 },
-  comparisonPanel: { backgroundColor: theme.surface, borderRadius: 24, padding: 20, width: "100%", maxWidth: 1100, alignSelf: "center" },
-  comparisonDock: { position: "absolute", bottom: 85, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, borderRadius: 18, padding: 12, gap: 12, flexDirection: "row", alignItems: "center", shadowColor: "#352F67", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 16, elevation: 8, zIndex: 20 },
+  premiumCard: { ...glass.panel, alignSelf: "stretch", marginTop: 18, padding: 18 },
+  comparisonPanel: { ...glass.modal, padding: 20, width: "100%", maxWidth: 1100, alignSelf: "center" },
+  comparisonDock: { ...glass.panel, position: "absolute", bottom: 85, padding: 12, gap: 12, flexDirection: "row", alignItems: "center", shadowColor: "#352F67", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 16, elevation: 8, zIndex: 20 },
   comparisonEyebrow: { color: theme.accent, fontSize: 10, fontWeight: "900", letterSpacing: 1 },
   comparisonHint: { color: theme.muted, fontSize: 12, lineHeight: 19, paddingVertical: 12 },
-  comparisonBar: { backgroundColor: theme.raised, borderRadius: 18, padding: 16, marginBottom: 18, flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12, borderWidth: 1, borderColor: theme.border },
+  comparisonBar: { ...glass.panel, padding: 16, marginBottom: 18, flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12 },
   comparisonBarTitle: { color: theme.text, fontSize: 17, fontWeight: "900" },
   comparisonBarCaption: { color: theme.muted, fontSize: 12, marginTop: 4 },
-  comparisonPrimary: { backgroundColor: "#5143C2", borderRadius: 12, padding: 12, alignItems: "center", justifyContent: "center" },
+  comparisonPrimary: { ...glass.primary, borderRadius: 12, padding: 12, alignItems: "center", justifyContent: "center" },
   comparisonPrimaryText: { color: theme.onPrimary, fontSize: 12, fontWeight: "800", textAlign: "center" },
   comparisonSelected: { borderWidth: 2, borderColor: theme.border },
   comparisonColumns: { gap: 12, paddingVertical: 12 },
-  comparisonColumn: { backgroundColor: theme.surface, borderRadius: 18, padding: 12, borderWidth: 1, borderColor: theme.border },
+  comparisonColumn: { ...glass.control, borderRadius: 18, padding: 12 },
   comparisonColumnHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 30 },
   comparisonPlate: { width: "100%", height: 65, marginVertical: 14, borderWidth: 0, borderRadius: 0, borderColor: theme.border, overflow: "hidden" },
   comparisonPrice: { color: theme.text, fontSize: 24, fontWeight: "900" },
@@ -4567,30 +4596,30 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   premiumItem: { color: theme.text, fontSize: 13, lineHeight: 20, marginTop: 10 },
   comingSoonButton: { alignItems: "center", backgroundColor: "#344054", borderRadius: 11, marginTop: 17, paddingVertical: 12 },
   comingSoonButtonText: { color: theme.onPrimary, fontSize: 13, fontWeight: "800" },
-  paymentPanel: { alignSelf: "center", backgroundColor: theme.surface, borderRadius: 24, maxWidth: 470, padding: 22, width: "92%" },
+  paymentPanel: { ...glass.modal, alignSelf: "center", maxWidth: 470, padding: 22, width: "92%" },
   paymentOverlay: { alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
   paymentScroll: { flex: 1, minHeight: 0 },
   legalScroll: { flex: 1, flexShrink: 1, minHeight: 0 },
   legalScrollContent: { paddingBottom: 24 },
-  legalPanel: { alignSelf: "center", backgroundColor: theme.surface, borderRadius: 24, maxWidth: 620, padding: 22, width: "92%" },
+  legalPanel: { ...glass.modal, alignSelf: "center", maxWidth: 620, padding: 22, width: "92%" },
   paymentKicker: { color: theme.accent, fontSize: 10, fontWeight: "900", letterSpacing: 1 },
   paymentTitle: { color: theme.text, fontSize: 23, fontWeight: "900", marginTop: 3 },
-  requisitesPanel: { alignSelf: "center", backgroundColor: theme.surface, borderRadius: 24, maxWidth: 540, padding: 22, width: "92%" },
+  requisitesPanel: { ...glass.modal, alignSelf: "center", maxWidth: 540, padding: 22, width: "92%" },
   requisitesTitle: { color: theme.text, fontSize: 23, fontWeight: "900", marginTop: 3 },
   requisitesHint: { color: theme.muted, fontSize: 13, lineHeight: 19, marginTop: 13 },
-  requisitesCard: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 16, borderWidth: 1, marginTop: 13, padding: 14 },
+  requisitesCard: { ...glass.control, borderRadius: 16, marginTop: 13, padding: 14 },
   requisitesName: { color: theme.text, fontSize: 15, fontWeight: "900", lineHeight: 21 },
   requisitesRow: { color: theme.muted, fontSize: 14, fontWeight: "700", marginTop: 9 },
   requisitesPhone: { color: theme.info, fontSize: 15, fontWeight: "900", marginTop: 13, textDecorationLine: "underline" },
   legalLead: { color: theme.muted, fontSize: 14, lineHeight: 20, marginTop: 16 },
   legalHeading: { color: theme.text, fontSize: 17, fontWeight: "900", marginTop: 20 },
-  legalLinks: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 14, borderWidth: 1, gap: 10, marginTop: 10, padding: 14 },
+  legalLinks: { ...glass.control, borderRadius: 14, gap: 10, marginTop: 10, padding: 14 },
   legalLink: { color: theme.accent, fontSize: 15, fontWeight: "800", textDecorationLine: "underline" },
-  openedLegalDocument: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 14, borderWidth: 1, gap: 10, marginTop: 12, padding: 15 },
+  openedLegalDocument: { ...glass.control, borderRadius: 14, gap: 10, marginTop: 12, padding: 15 },
   openedLegalTitle: { color: theme.text, fontSize: 18, fontWeight: "900" },
   paymentMethods: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
   paymentMethod: { backgroundColor: theme.raised, borderColor: theme.border, borderRadius: 8, borderWidth: 1, color: theme.muted, fontSize: 12, fontWeight: "900", overflow: "hidden", paddingHorizontal: 10, paddingVertical: 7 },
-  legalCard: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 14, borderWidth: 1, marginTop: 10, padding: 13 },
+  legalCard: { ...glass.control, borderRadius: 14, marginTop: 10, padding: 13 },
   legalCardTitle: { color: theme.text, fontSize: 14, fontWeight: "900", lineHeight: 20 },
   legalText: { color: theme.muted, fontSize: 13, lineHeight: 19, marginTop: 8 },
   legalFootnote: { color: theme.muted, fontSize: 12, lineHeight: 17, marginTop: 18 },
@@ -4599,32 +4628,32 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   paymentItem: { color: theme.muted, fontSize: 15, fontWeight: "700", marginTop: 22 },
   paymentAmount: { color: theme.info, fontSize: 29, fontWeight: "900", marginTop: 7 },
   paymentHint: { color: theme.muted, fontSize: 13, lineHeight: 19, marginTop: 15 },
-  paymentServiceInfo: { backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1, borderRadius: 14, padding: 14, marginTop: 16 },
+  paymentServiceInfo: { ...glass.control, borderRadius: 14, padding: 14, marginTop: 16 },
   paymentServiceDescription: { color: theme.muted, fontSize: 14, lineHeight: 21, marginTop: 8 },
-  paymentButton: { alignItems: "center", backgroundColor: "#5143C2", borderRadius: 13, flexShrink: 0, marginTop: 20, paddingVertical: 13 },
+  paymentButton: { ...glass.primary, alignItems: "center", borderRadius: 13, flexShrink: 0, marginTop: 20, paddingVertical: 13 },
   paymentButtonText: { color: theme.onPrimary, fontSize: 14, fontWeight: "900" },
   paymentSuccess: { alignItems: "center", paddingTop: 25 },
   paymentSuccessIcon: { alignItems: "center", backgroundColor: theme.successSurface, borderRadius: 28, color: theme.success, fontSize: 30, fontWeight: "900", height: 56, lineHeight: 56, textAlign: "center", width: 56 },
   paymentSuccessTitle: { color: theme.success, fontSize: 18, fontWeight: "900", marginTop: 12 },
-  subscribeButton: { alignItems: "center", backgroundColor: theme.raised, borderColor: theme.border, borderRadius: 13, borderWidth: 1, marginBottom: 84, paddingHorizontal: 13, paddingVertical: 13 },
+  subscribeButton: { ...glass.control, alignItems: "center", borderRadius: 13, marginBottom: 84, paddingHorizontal: 13, paddingVertical: 13 },
   subscribeButtonText: { color: theme.success, fontSize: 13, fontWeight: "800", textAlign: "center" },
   detailsOverlay: { backgroundColor: "rgba(16,24,40,0.5)", flex: 1 },
   noticeOverlay: { alignItems: "center", backgroundColor: "rgba(16,24,40,0.5)", flex: 1, justifyContent: "center", padding: 22 },
-  noticePanel: { alignItems: "center", backgroundColor: theme.surface, borderRadius: 24, maxWidth: 410, padding: 24, width: "100%" },
+  noticePanel: { ...glass.modal, alignItems: "center", maxWidth: 410, padding: 24, width: "100%" },
   noticeIcon: { fontSize: 35 },
   noticeTitle: { color: theme.text, fontSize: 21, fontWeight: "900", marginTop: 10, textAlign: "center" },
   noticeBody: { color: theme.muted, fontSize: 14, lineHeight: 20, marginTop: 9, textAlign: "center" },
-  noticeOpenButton: { alignItems: "center", alignSelf: "stretch", backgroundColor: "#155EEF", borderRadius: 12, marginTop: 20, paddingVertical: 13 },
+  noticeOpenButton: { ...glass.control, alignItems: "center", alignSelf: "stretch", borderRadius: 12, marginTop: 20, paddingVertical: 13 },
   noticeOpenText: { color: theme.onPrimary, fontSize: 14, fontWeight: "900" },
   noticeCloseButton: { marginTop: 14, padding: 6 },
   noticeCloseText: { color: theme.muted, fontSize: 13, fontWeight: "800" },
   sellerProfileOverlay: { alignItems: "center", justifyContent: "center", padding: 16 },
   sellerProfileOverlayCompact: { backgroundColor: theme.surface, padding: 0 },
   detailsScroll: { flexGrow: 1, justifyContent: "flex-end", padding: 14 },
-  detailsPanel: { alignSelf: "center", backgroundColor: theme.surface, borderRadius: 24, maxWidth: 660, padding: 22, width: "100%" },
-  similarityPanel: { alignSelf: "center", backgroundColor: theme.surface, borderRadius: 24, maxWidth: 480, padding: 20, width: "92%" },
+  detailsPanel: { ...glass.modal, alignSelf: "center", maxWidth: 660, padding: 22, width: "100%" },
+  similarityPanel: { ...glass.modal, alignSelf: "center", maxWidth: 480, padding: 20, width: "92%" },
   similarityHint: { color: theme.muted, fontSize: 14, lineHeight: 20, marginTop: 8 },
-  similarityOption: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 14, borderWidth: 1, marginTop: 12, padding: 14 },
+  similarityOption: { ...glass.control, borderRadius: 14, marginTop: 12, padding: 14 },
   similarityOptionTitle: { color: theme.text, fontSize: 16, fontWeight: "900" },
   similarityOptionHint: { color: theme.muted, fontSize: 12, marginTop: 4 },
   flexibleHeading: { flex: 1, minWidth: 0, paddingRight: 10 },
@@ -4634,16 +4663,16 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   // В полном просмотре — тот же размер стандартного знака 520 × 112.
   detailsPlatePreview: { alignSelf: "center", backgroundColor: "transparent", borderColor: theme.border, borderRadius: 0, borderWidth: 0, flexDirection: "row", height: 112, marginTop: 20, maxWidth: "100%", overflow: "hidden", position: "relative", width: 520 },
   detailsPhoto: { borderRadius: 14, height: 230, marginTop: 14, width: "100%" },
-  detailsClose: { alignItems: "center", backgroundColor: theme.raised, borderRadius: 16, height: 32, justifyContent: "center", width: 32 },
+  detailsClose: { ...glass.control, alignItems: "center", borderRadius: 16, height: 32, justifyContent: "center", width: 32 },
   detailsCloseText: { color: theme.muted, fontSize: 25, lineHeight: 29 },
   detailsBlock: { borderTopColor: theme.border, borderTopWidth: 1, marginTop: 18, paddingTop: 15 },
   moderationReviewCard: { backgroundColor: theme.accentSurface, borderColor: theme.border, borderRadius: 14, borderWidth: 1, marginTop: 14, padding: 13 },
   moderationReviewTitle: { color: theme.warning, fontSize: 15, fontWeight: "900" },
   moderationReviewHint: { color: theme.warning, fontSize: 12, lineHeight: 17, marginBottom: 11, marginTop: 5 },
   moderationReviewDescriptionLabel: { color: theme.warning, fontSize: 11, fontWeight: "900", marginTop: 2 },
-  moderationReviewDescription: { backgroundColor: theme.surface, borderRadius: 9, color: theme.muted, fontSize: 12, lineHeight: 17, marginTop: 5, padding: 9 },
-  priceHistoryBlock: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 16, borderWidth: 1, marginTop: 18, padding: 14 },
-  priceHistoryLocked: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 16, borderStyle: "dashed", borderWidth: 1, marginTop: 18, padding: 14 },
+  moderationReviewDescription: { ...glass.control, borderRadius: 9, color: theme.muted, fontSize: 12, lineHeight: 17, marginTop: 5, padding: 9 },
+  priceHistoryBlock: { ...glass.control, borderRadius: 16, marginTop: 18, padding: 14 },
+  priceHistoryLocked: { ...glass.control, borderRadius: 16, borderStyle: "dashed", marginTop: 18, padding: 14 },
   priceHistoryUnlockButton: { alignItems: "center", alignSelf: "flex-start", backgroundColor: "#5143C2", borderRadius: 10, marginTop: 12, paddingHorizontal: 12, paddingVertical: 9 },
   priceHistoryUnlockText: { color: theme.onPrimary, fontSize: 12, fontWeight: "900" },
   priceHistoryHeader: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
@@ -4655,98 +4684,98 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   priceChartTrack: { backgroundColor: theme.accentSurface, borderRadius: 9, height: 78, justifyContent: "flex-end", marginTop: 5, overflow: "hidden", width: "100%" },
   priceChartBar: { backgroundColor: "#5143C2", borderRadius: 9, width: "100%" },
   priceChartDate: { color: theme.muted, fontSize: 10, fontWeight: "700", marginTop: 5 },
-  priceHistoryEmpty: { alignItems: "center", backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 13, borderStyle: "dashed", borderWidth: 1, marginTop: 12, paddingVertical: 15 },
+  priceHistoryEmpty: { ...glass.control, alignItems: "center", borderRadius: 13, borderStyle: "dashed", marginTop: 12, paddingVertical: 15 },
   priceHistoryEmptyValue: { color: theme.accent, fontSize: 23, fontWeight: "900" },
   priceHistoryEmptyDate: { color: theme.muted, fontSize: 11, fontWeight: "700", marginTop: 3 },
   priceHistoryHint: { color: theme.muted, fontSize: 11, lineHeight: 16, marginTop: 11 },
-  publicDiscussionBlock: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 16, borderWidth: 1, marginTop: 16, padding: 14 },
+  publicDiscussionBlock: { ...glass.control, borderRadius: 16, marginTop: 16, padding: 14 },
   publicDiscussionHeader: { gap: 10 },
   publicDiscussionTitle: { color: theme.text, fontSize: 16, fontWeight: "900" },
   publicDiscussionHint: { color: theme.muted, fontSize: 11, lineHeight: 16, marginTop: 3 },
   detailsShareSection: { borderTopColor: theme.border, borderTopWidth: 1, marginTop: 20, paddingTop: 16, paddingBottom: 8 },
   detailsActionsRow: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
-  detailsActionButton: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 10, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 8 },
+  detailsActionButton: { ...glass.control, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8 },
   detailsActionButtonLiked: { backgroundColor: theme.surface, borderColor: theme.border },
   detailsActionText: { color: theme.accent, fontSize: 12, fontWeight: "900" },
   detailsActionTextLiked: { color: theme.danger },
   publicCommentsEmpty: { color: theme.muted, fontSize: 12, lineHeight: 18, marginTop: 13 },
   publicCommentList: { gap: 8, marginTop: 13 },
-  publicComment: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 12, borderWidth: 1, padding: 10 },
+  publicComment: { ...glass.control, borderRadius: 12, padding: 10 },
   publicCommentMeta: { alignItems: "center", flexDirection: "row", gap: 7, justifyContent: "space-between" },
   publicCommentAuthor: { color: theme.text, flex: 1, fontSize: 12, fontWeight: "900" },
   publicCommentDate: { color: theme.muted, fontSize: 10 },
   publicCommentText: { color: theme.muted, fontSize: 13, lineHeight: 18, marginTop: 5 },
   publicCommentActions: { color: theme.muted, fontSize: 10, fontWeight: "800", marginTop: 8 },
   publicCommentInputRow: { alignItems: "flex-end", flexDirection: "row", gap: 8, marginTop: 13 },
-  publicCommentInput: { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 12, borderWidth: 1, color: theme.text, flex: 1, fontSize: 13, maxHeight: 100, minHeight: 44, paddingHorizontal: 11, paddingVertical: 9 },
-  publicCommentSend: { backgroundColor: "#5143C2", borderRadius: 11, paddingHorizontal: 11, paddingVertical: 12 },
+  publicCommentInput: { ...glass.inset, borderRadius: 12, color: theme.text, flex: 1, fontSize: 13, maxHeight: 100, minHeight: 44, paddingHorizontal: 11, paddingVertical: 9 },
+  publicCommentSend: { ...glass.primary, borderRadius: 11, paddingHorizontal: 11, paddingVertical: 12 },
   publicCommentSendText: { color: theme.onPrimary, fontSize: 11, fontWeight: "900" },
   publicCommentMessage: { color: theme.muted, fontSize: 11, lineHeight: 16, marginTop: 7 },
   detailsLabel: { color: theme.muted, fontSize: 12, fontWeight: "700", marginTop: 9 },
   detailsValue: { color: theme.text, fontSize: 15, fontWeight: "700", marginTop: 3 },
-  sellerProfilePanel: { backgroundColor: theme.surface, borderRadius: 24, height: "78%", maxWidth: 560, padding: 20, width: "100%" },
+  sellerProfilePanel: { ...glass.modal, height: "78%", maxWidth: 560, padding: 20, width: "100%" },
   sellerProfilePanelCompact: { borderRadius: 0, flex: 1, height: undefined, maxWidth: undefined, paddingBottom: 22, paddingHorizontal: 20, paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) + 18 : 24, width: "100%" },
   sellerProfileHeading: { flex: 1, minWidth: 0, marginRight: 12 },
   sellerProfileSubtitle: { color: theme.muted, fontSize: 13, marginTop: 3 },
-  sellerProfileStats: { backgroundColor: theme.surface, borderRadius: 16, flexDirection: "row", flexWrap: "wrap", gap: 18, justifyContent: "space-between", marginTop: 18, padding: 14 },
+  sellerProfileStats: { ...glass.control, borderRadius: 16, flexDirection: "row", flexWrap: "wrap", gap: 18, justifyContent: "space-between", marginTop: 18, padding: 14 },
   sellerProfileNumber: { color: theme.accent, fontSize: 20, fontWeight: "900" },
   sellerProfileJoined: { color: theme.accent, fontSize: 14, fontWeight: "900", maxWidth: 94 },
   sellerProfileLabel: { color: theme.muted, fontSize: 11, fontWeight: "700", marginTop: 2 },
   sellerProfileList: { flex: 1, minHeight: 0, marginTop: 14 },
   sellerProfileListContent: { gap: 8, paddingBottom: 4 },
-  sellerProfileItem: { alignItems: "center", backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 14, borderWidth: 1, flexDirection: "row", justifyContent: "space-between", padding: 12 },
+  sellerProfileItem: { ...glass.control, alignItems: "center", borderRadius: 14, flexDirection: "row", justifyContent: "space-between", padding: 12 },
   sellerProfilePlate: { color: theme.text, fontSize: 16, fontWeight: "900" },
   sellerProfileMeta: { color: theme.muted, fontSize: 11, marginTop: 3 },
   sellerProfilePrice: { color: theme.success, fontSize: 14, fontWeight: "900", marginLeft: 8 },
   detailsComment: { color: theme.muted, fontSize: 14, lineHeight: 20, marginTop: 4 },
-  verifiedSeller: { alignSelf: "flex-start", backgroundColor: theme.raised, borderColor: theme.border, borderRadius: 8, borderWidth: 1, color: theme.success, fontSize: 12, fontWeight: "800", marginTop: 8, paddingHorizontal: 8, paddingVertical: 5 },
-  detailsTrustBadge: { alignSelf: "flex-start", backgroundColor: theme.raised, borderColor: theme.border, borderRadius: 9, borderWidth: 1, marginBottom: 10, paddingHorizontal: 9, paddingVertical: 5 },
+  verifiedSeller: { ...glass.control, alignSelf: "flex-start", borderRadius: 8, color: theme.success, fontSize: 12, fontWeight: "800", marginTop: 8, paddingHorizontal: 8, paddingVertical: 5 },
+  detailsTrustBadge: { ...glass.control, alignSelf: "flex-start", borderRadius: 9, marginBottom: 10, paddingHorizontal: 9, paddingVertical: 5 },
   detailsTrustBadgeText: { color: theme.success, fontSize: 11, fontWeight: "900" },
   ratingRow: { alignItems: "center", flexDirection: "row", gap: 4, marginTop: 12 },
   ratingPrompt: { color: theme.muted, fontSize: 12, marginRight: 3 },
   ratingStar: { color: theme.warning, fontSize: 21 },
   detailsMuted: { color: theme.muted, fontSize: 13, lineHeight: 19 },
-  detailsSource: { alignSelf: "flex-start", backgroundColor: theme.raised, borderRadius: 10, marginTop: 14, paddingHorizontal: 12, paddingVertical: 10 },
+  detailsSource: { ...glass.control, alignSelf: "flex-start", borderRadius: 10, marginTop: 14, paddingHorizontal: 12, paddingVertical: 10 },
   detailsSourceText: { color: theme.danger, fontSize: 13, fontWeight: "800" },
-  safeContactCard: { backgroundColor: theme.raised, borderColor: theme.border, borderRadius: 12, borderWidth: 1, marginTop: 15, padding: 12 },
+  safeContactCard: { ...glass.control, borderRadius: 12, marginTop: 15, padding: 12 },
   safeContactTitle: { color: theme.info, fontSize: 13, fontWeight: "800", marginBottom: 5 },
-  chatOpenButton: { alignSelf: "flex-start", backgroundColor: "#5143C2", borderRadius: 10, marginTop: 12, paddingHorizontal: 13, paddingVertical: 10 },
+  chatOpenButton: { ...glass.primary, alignSelf: "flex-start", borderRadius: 10, marginTop: 12, paddingHorizontal: 13, paddingVertical: 10 },
   chatOpenButtonText: { color: theme.onPrimary, fontSize: 13, fontWeight: "900" },
-  chatPanel: { alignSelf: "center", backgroundColor: theme.surface, borderRadius: 28, flex: 1, marginVertical: 22, maxHeight: 650, maxWidth: 660, overflow: "hidden", padding: 16, width: "94%" },
-  chatHeader: { alignItems: "center", backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 18, borderWidth: 1, flexDirection: "row", padding: 11 },
+  chatPanel: { ...glass.modal, alignSelf: "center", flex: 1, marginVertical: 22, maxHeight: 650, maxWidth: 660, overflow: "hidden", padding: 16, width: "94%" },
+  chatHeader: { alignItems: "center", backgroundColor: "transparent", borderColor: theme.border, borderRadius: 18, borderWidth: 1, flexDirection: "row", padding: 11 },
   chatSellerMark: { alignItems: "center", backgroundColor: "#5143C2", borderRadius: 15, height: 42, justifyContent: "center", width: 42 },
   chatSellerMarkText: { color: theme.onPrimary, fontSize: 19, fontWeight: "900" },
   chatHeaderText: { flex: 1, marginLeft: 10, minWidth: 0 },
   chatTitle: { color: theme.text, fontSize: 16, fontWeight: "900" },
   chatSubtitle: { color: theme.muted, fontSize: 12, marginTop: 2 },
-  chatClose: { alignItems: "center", backgroundColor: theme.surface, borderRadius: 14, height: 30, justifyContent: "center", width: 30 },
+  chatClose: { ...glass.control, alignItems: "center", borderRadius: 14, height: 30, justifyContent: "center", width: 30 },
   chatCloseText: { color: theme.accent, fontSize: 24, fontWeight: "400", lineHeight: 27 },
-  chatScroll: { backgroundColor: theme.surface, borderRadius: 17, flex: 1, marginTop: 12, paddingHorizontal: 10 },
+  chatScroll: { backgroundColor: "transparent", borderRadius: 17, flex: 1, marginTop: 12, paddingHorizontal: 10 },
   chatMessages: { flexGrow: 1, gap: 9, justifyContent: "flex-end", paddingBottom: 12, paddingTop: 12 },
   chatEmpty: { alignItems: "center", justifyContent: "center", paddingHorizontal: 28, paddingVertical: 50 },
   chatEmptyIcon: { color: theme.accent, fontSize: 32, marginBottom: 8 },
   chatEmptyTitle: { color: theme.text, fontSize: 16, fontWeight: "900" },
   chatEmptyText: { color: theme.muted, fontSize: 13, lineHeight: 19, marginTop: 5, textAlign: "center" },
-  chatBubble: { alignSelf: "flex-start", backgroundColor: theme.raised, borderBottomLeftRadius: 5, borderRadius: 17, maxWidth: "84%", paddingHorizontal: 13, paddingVertical: 10 },
+  chatBubble: { ...glass.control, alignSelf: "flex-start", borderBottomLeftRadius: 5, borderRadius: 17, maxWidth: "84%", paddingHorizontal: 13, paddingVertical: 10 },
   chatBubbleRow: { alignItems: "center", alignSelf: "flex-start", flexDirection: "row", gap: 5, maxWidth: "92%" },
   chatBubbleRowOwn: { alignSelf: "flex-end" },
-  chatBubbleOwn: { alignSelf: "flex-end", backgroundColor: "#5143C2", borderBottomLeftRadius: 17, borderBottomRightRadius: 5, shadowColor: "#5143C2", shadowOpacity: 0.2, shadowRadius: 8 },
+  chatBubbleOwn: { ...glass.primary, alignSelf: "flex-end", borderBottomLeftRadius: 17, borderBottomRightRadius: 5, shadowColor: "#5143C2", shadowOpacity: 0.2, shadowRadius: 8 },
   chatBubbleText: { color: theme.muted, fontSize: 14, lineHeight: 19 },
   chatBubbleTextOwn: { color: theme.onPrimary },
   chatSafetyCard: { alignItems: "center", flexDirection: "row", marginBottom: 8, marginTop: 9 },
   chatSafetyIcon: { color: theme.accent, fontSize: 17, marginRight: 6 },
   chatSafety: { color: theme.muted, flex: 1, fontSize: 11, lineHeight: 15 },
-  chatInputRow: { alignItems: "flex-end", backgroundColor: theme.raised, borderColor: theme.border, borderRadius: 17, borderWidth: 1, flexDirection: "row", gap: 8, padding: 5 },
+  chatInputRow: { ...glass.control, alignItems: "flex-end", borderRadius: 17, flexDirection: "row", gap: 8, padding: 5 },
   chatInput: { color: theme.text, flex: 1, fontSize: 14, maxHeight: 86, minHeight: 42, paddingHorizontal: 9, paddingVertical: 9 },
-  chatSend: { alignItems: "center", backgroundColor: "#5143C2", borderRadius: 13, height: 42, justifyContent: "center", width: 44 },
+  chatSend: { ...glass.primary, alignItems: "center", borderRadius: 13, height: 42, justifyContent: "center", width: 44 },
   chatSendText: { color: theme.onPrimary, fontSize: 19, fontWeight: "900" },
   reportButton: { alignItems: "center", borderColor: theme.border, borderRadius: 9, borderWidth: 1, justifyContent: "center", paddingHorizontal: 7, paddingVertical: 5 },
   reportButtonText: { color: theme.muted, fontSize: 10, fontWeight: "800" },
   moderationChatHint: { color: theme.muted, fontSize: 12, lineHeight: 17, marginTop: 10 },
-  moderationChatBubble: { alignSelf: "stretch", backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 14, borderWidth: 1, padding: 11 },
+  moderationChatBubble: { ...glass.control, alignSelf: "stretch", borderRadius: 14, padding: 11 },
   moderationChatAuthor: { color: theme.accent, fontSize: 11, fontWeight: "900", marginBottom: 4 },
   moderationChatDate: { color: theme.muted, fontSize: 10, marginTop: 6 },
-  dialogsPanel: { alignSelf: "center", backgroundColor: theme.surface, borderRadius: 25, maxHeight: 620, maxWidth: 620, padding: 18, width: "94%" },
+  dialogsPanel: { ...glass.modal, alignSelf: "center", maxHeight: 620, maxWidth: 620, padding: 18, width: "94%" },
   dialogsHeader: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
   dialogsTitle: { color: theme.text, fontSize: 20, fontWeight: "900" },
   dialogsHint: { color: theme.muted, fontSize: 13, lineHeight: 19, marginTop: 6 },
@@ -4755,7 +4784,7 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   dialogsSectionTitle: { color: theme.muted, fontSize: 16, fontWeight: "900", marginTop: 5 },
   dialogsSectionHint: { color: theme.muted, fontSize: 12, marginBottom: 2 },
   dialogsEmpty: { color: theme.muted, fontSize: 14, lineHeight: 21, paddingVertical: 30, textAlign: "center" },
-  dialogCard: { alignItems: "center", backgroundColor: theme.surface, borderColor: theme.border, borderRadius: 17, borderWidth: 1, flexDirection: "row", padding: 11 },
+  dialogCard: { ...glass.control, alignItems: "center", borderRadius: 17, flexDirection: "row", padding: 11 },
   dialogMark: { alignItems: "center", backgroundColor: "#5143C2", borderRadius: 15, height: 39, justifyContent: "center", width: 39 },
   commentDialogMark: { backgroundColor: "#1570EF" },
   dialogMarkText: { color: theme.onPrimary, fontSize: 17, fontWeight: "900" },
@@ -4763,27 +4792,27 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   dialogPlate: { color: theme.text, fontSize: 14, fontWeight: "900" },
   dialogPreview: { color: theme.muted, fontSize: 12, marginTop: 3 },
   dialogTime: { color: theme.muted, fontSize: 11, fontWeight: "700" },
-  reportPanel: { alignSelf: "center", backgroundColor: theme.surface, borderRadius: 24, maxWidth: 520, padding: 18, width: "92%" },
+  reportPanel: { ...glass.modal, alignSelf: "center", maxWidth: 520, padding: 18, width: "92%" },
   reportInput: { borderColor: theme.border, borderRadius: 13, borderWidth: 1, color: theme.text, fontSize: 14, marginTop: 15, minHeight: 92, padding: 11, textAlignVertical: "top" },
   reportSubmit: { alignItems: "center", backgroundColor: "#D92D20", borderRadius: 13, marginTop: 12, paddingVertical: 13 },
   reportSubmitText: { color: theme.onPrimary, fontSize: 14, fontWeight: "900" },
-  commentActionPrimary: { alignItems: "center", backgroundColor: "#5143C2", borderRadius: 13, marginTop: 15, paddingVertical: 13 },
+  commentActionPrimary: { ...glass.primary, alignItems: "center", borderRadius: 13, marginTop: 15, paddingVertical: 13 },
   commentActionPrimaryText: { color: theme.onPrimary, fontSize: 14, fontWeight: "900" },
   commentActionDanger: { alignItems: "center", borderColor: theme.border, borderRadius: 13, borderWidth: 1, marginTop: 9, paddingVertical: 12 },
   commentActionDangerText: { color: theme.warning, fontSize: 14, fontWeight: "900" },
-  legalNotice: { backgroundColor: theme.raised, borderColor: theme.border, borderRadius: 12, borderWidth: 1, marginTop: 18, padding: 12 },
+  legalNotice: { ...glass.control, borderRadius: 12, marginTop: 18, padding: 12 },
   legalNoticeTitle: { color: theme.warning, fontSize: 13, fontWeight: "800" },
   legalNoticeText: { color: theme.warning, fontSize: 12, lineHeight: 18, marginTop: 4 },
-  safeDealGuide: { backgroundColor: theme.raised, borderColor: theme.border, borderRadius: 12, borderWidth: 1, marginTop: 12, padding: 12 },
+  safeDealGuide: { ...glass.control, borderRadius: 12, marginTop: 12, padding: 12 },
   safeDealTitle: { color: theme.info, fontSize: 13, fontWeight: "900" },
   safeDealText: { color: theme.muted, fontSize: 12, lineHeight: 18, marginTop: 5 },
-  bottomNav: { backgroundColor: theme.surface, borderTopColor: theme.border, borderTopWidth: 1, bottom: 0, flexDirection: "row", left: 0, paddingBottom: 8, paddingHorizontal: 4, paddingTop: 4, position: "absolute", right: 0 },
+  bottomNav: { ...glass.bar, borderRadius: 30, bottom: 8, flexDirection: "row", left: 10, right: 10, maxWidth: 760, marginHorizontal: "auto", paddingHorizontal: 5, paddingTop: 5, position: "absolute", overflow: "hidden" },
   bottomNavLargeText: { flexWrap: "wrap", rowGap: 4 },
   navSlot: { flex: 1, minWidth: 0, position: "relative" },
   navSlotLargeText: { flexGrow: 0, flexShrink: 0, flexBasis: "50%", minWidth: 0 },
-  navItem: { alignItems: "center", borderRadius: 10, minHeight: 44, paddingHorizontal: 1, paddingVertical: 3 },
-  navItemActive: { backgroundColor: theme.raised },
-  navDivider: { backgroundColor: theme.raised, bottom: 7, position: "absolute", right: 0, top: 7, width: 1 },
+  navItem: { alignItems: "center", borderRadius: 24, minHeight: 44, paddingHorizontal: 1, paddingVertical: 3 },
+  navItemActive: { ...glass.selected },
+  navDivider: { backgroundColor: "transparent", bottom: 7, position: "absolute", right: 0, top: 7, width: 1 },
   navIcon: { fontSize: 18, lineHeight: 20 },
   navText: { color: theme.muted, fontSize: 10, fontWeight: "700", lineHeight: 14, marginTop: 2, textAlign: "center", flexShrink: 1 },
   navTextActive: { color: theme.info },
@@ -4792,4 +4821,5 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   toastText: { color: theme.onPrimary, fontSize: 14, fontWeight: "800" },
   addButton: { backgroundColor: "#155EEF", borderRadius: 17, bottom: 18, left: 20, paddingVertical: 16, position: "absolute", right: 20, shadowColor: "#155EEF", shadowOpacity: 0.24, shadowRadius: 10 },
   addText: { color: theme.onPrimary, fontSize: 16, fontWeight: "700", textAlign: "center" },
-});
+  });
+};
