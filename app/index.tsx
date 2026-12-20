@@ -220,8 +220,8 @@ function formatListingDate(value?: string) {
   return label;
 }
 
-// Paid services remain available in the native app while hidden on the website.
-const SHOW_PAID_SERVICES = Platform.OS !== "web";
+// One visibility setting for the website and all native builds.
+const SHOW_PAID_SERVICES = false;
 
 function isPublicDocument(page: string | null) {
   return SHOW_PAID_SERVICES || page === "privacy" || page === "requisites" || page === "payment-info";
@@ -672,7 +672,7 @@ export default function HomeScreen() {
   }
 
   async function applyPromotion(listing: Plate, kind: "highlight" | "hot") {
-    if (!supabase || promotionBusy) return;
+    if (!SHOW_PAID_SERVICES || !supabase || promotionBusy) return;
     setPromotionBusy(true);
     try {
       const { data, error } = await supabase.rpc("apply_listing_promotion", { listing: listing.id, promotion: kind });
@@ -697,7 +697,7 @@ export default function HomeScreen() {
   }
 
   async function startPayment() {
-    if (!testPayment || paymentStarting) return;
+    if (!SHOW_PAID_SERVICES || !testPayment || paymentStarting) return;
     if (!PAYMENT_ACCEPTANCE_ENABLED) { setPaymentMessage(PAYMENT_UNAVAILABLE_MESSAGE); return; }
     if (!supabase || !currentUserId) {
       setPaymentMessage("Войди в аккаунт, чтобы перейти к оплате.");
@@ -3882,7 +3882,7 @@ export default function HomeScreen() {
             <ScrollView key={legalDocument} style={styles.legalScroll} contentContainerStyle={styles.legalScrollContent} nestedScrollEnabled keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator>
               <Text style={styles.legalLead}>ЗаНомером — сервис поиска и размещения объявлений о красивых государственных регистрационных знаках. Площадка не продаёт номера и не принимает оплату за них.</Text>
               {legalDocument !== "overview" && <View style={styles.openedLegalDocument}><Text style={styles.openedLegalTitle}>{legalDocumentDetails[legalDocument].title}</Text><Text style={styles.legalText}>{legalDocumentDetails[legalDocument].body}</Text><Pressable onPress={() => { setLegalDocument("overview"); clearLegalPageFromUrl(); }}><Text style={styles.legalLink}>← Все документы</Text></Pressable></View>}
-              {(legalDocument === "plus" || legalDocument === "highlight" || legalDocument === "hot" || legalDocument === "highlight-pack" || legalDocument === "hot-pack") && <View style={styles.legalCard}>
+              {SHOW_PAID_SERVICES && (legalDocument === "plus" || legalDocument === "highlight" || legalDocument === "hot" || legalDocument === "highlight-pack" || legalDocument === "hot-pack") && <View style={styles.legalCard}>
                 <Text style={styles.legalCardTitle}>Получение и оплата услуги</Text>
                 <Text style={styles.legalText}>Для покупки нужен аккаунт. Перед оплатой ознакомьтесь с офертой, порядком оказания услуги и возврата ниже. Услуга начисляется после подтверждения платежа, а не просто после возвращения на сайт.</Text>
                 <Pressable style={styles.comingSoonButton} onPress={() => { const service = paidServiceCheckout[legalDocument]; closePaymentInfo(); openTestPayment(service.title, service.amount, service.code); }}><Text style={styles.comingSoonButtonText}>{PAYMENT_ACCEPTANCE_ENABLED ? "Перейти к оплате" : "Условия покупки"} · {paidServiceCheckout[legalDocument].amount}</Text></Pressable>

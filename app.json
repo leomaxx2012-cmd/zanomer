@@ -18,7 +18,7 @@
     ],
     "android": {
       "package": "ru.zanomer.app",
-      "versionCode": 29,
+      "versionCode": 30,
       "intentFilters": [
         {
           "action": "VIEW",
@@ -36,7 +36,7 @@
         "POST_NOTIFICATIONS"
       ]
     },
-    "version": "1.0.28",
+    "version": "1.0.29",
     "runtimeVersion": {
       "policy": "appVersion"
     },
