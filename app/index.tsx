@@ -372,7 +372,7 @@ export default function HomeScreen() {
   const [offerListWidth, setOfferListWidth] = useState(0);
   // Explicit dimensions keep Yoga from sizing the plate from the row height
   // and pushing the price outside a narrow Android card.
-  const compactOfferPlateWidth = Math.max(0, (offerListWidth || windowWidth - 24) - 152);
+  const compactOfferPlateWidth = Math.max(0, (offerListWidth || windowWidth - 24) - 160);
   const [hotExpanded, setHotExpanded] = useState(false);
   const [paymentNoticeExpanded, setPaymentNoticeExpanded] = useState(false);
   // Compact rows are mounted in small batches, with more offers per page.
@@ -3329,7 +3329,16 @@ export default function HomeScreen() {
           const hasOwnerChat = item.isSiteListing && !!currentUserId && item.ownerId === currentUserId;
           const price = <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[styles.offerPrice, wideListingCards && styles.offerPriceDesktop, item.price.length > 11 && styles.offerPriceLong, styles.offerPriceInRow]}>{item.price}</Text>;
           const ownerChat = hasOwnerChat ? <Pressable accessibilityRole="button" accessibilityLabel={`Личный чат по объявлению ${item.value}`} onPress={() => void openListingChats(item)} style={[styles.cardAction, styles.offerOwnerChat]}><Text numberOfLines={1} style={styles.cardActionText}>Личный чат</Text></Pressable> : null;
-          const expandButton = <Pressable accessibilityRole="button" accessibilityLabel={`${expanded ? "Свернуть" : "Раскрыть"} объявление ${item.value}, ${item.region}`} accessibilityState={{ expanded }} onPress={() => setExpandedListingIds(current => current.includes(item.id) ? current.filter(id => id !== item.id) : [...current, item.id])} hitSlop={4} style={[styles.offerExpand, wideListingCards && styles.offerExpandDesktop]}><Text allowFontScaling={false} style={styles.offerChevron}>{expanded ? "⌃" : "⌄"}</Text></Pressable>;
+          const expandButton = (
+            <Pressable testID="offer-expand" accessibilityRole="button" aria-expanded={expanded}
+              accessibilityLabel={`${expanded ? "Свернуть" : "Раскрыть"} объявление ${item.value}, ${item.region}`}
+              onPress={() => setExpandedListingIds(current => current.includes(item.id) ? current.filter(id => id !== item.id) : [...current, item.id])}
+              hitSlop={4} style={[styles.offerExpand, wideListingCards && styles.offerExpandDesktop]}>
+              {Platform.OS === "android" ? <View style={styles.glassArrowButton}>
+                <View style={[styles.glassArrow, { transform: [{rotate: expanded ? "225deg" : "45deg"}], marginTop: expanded ? 3 : -3 }]} />
+              </View> : <Text allowFontScaling={false} style={styles.offerChevron}>{expanded ? "⌃" : "⌄"}</Text>}
+            </Pressable>
+          );
           const plate = (
             <Pressable accessibilityRole="button" accessibilityLabel={`Открыть объявление ${item.value}`} onPress={() => setSelectedPlate(item)} style={[styles.offerPlate, wideListingCards && !desktopWebCards && styles.offerPlateDesktop, item.vehicle === "motorcycle" && styles.offerPlateMotorcycle, compactLayout && { flex: 0, flexBasis: "auto", flexShrink: 0, width: item.vehicle === "motorcycle" ? Math.min(compactOfferPlateWidth, 160) : compactOfferPlateWidth, height: item.vehicle === "motorcycle" ? Math.min(compactOfferPlateWidth, 160) * 3 / 4 : compactOfferPlateWidth * 112 / 520, minHeight: 0 }]}>
               <PlateFace leftLetter={item.leftLetter} digits={item.digits} rightLetters={item.rightLetters} region={item.region.split(" · ")[1] ?? ""} vehicle={item.vehicle} />
@@ -3345,13 +3354,15 @@ export default function HomeScreen() {
                 <Text style={styles.seriesHeaderText}>Похожие номера · {seriesGroup.size} объявлений</Text>
                 <View pointerEvents="none" style={styles.seriesHideButton}><Text style={styles.seriesHideButtonText}>⌃</Text></View>
               </Pressable>}
-            <View style={[styles.offerShell, wideListingCards && styles.offerShellDesktop]}>
+            <View testID="offer-shell" style={[styles.offerShell, wideListingCards && styles.offerShellDesktop, Platform.OS === "android" && styles.glassShell]}>
+              {Platform.OS === "android" && <Image accessible={false} fadeDuration={0}
+                source={require("../assets/offer-glass.png")} resizeMode="stretch" style={styles.glassReflection} />}
               <View style={[styles.offerRow, compactLayout && styles.offerRowCompact, wideListingCards && styles.offerRowDesktop]}>
                 {!wideListingCards && expandButton}
                 {desktopWebCards ? (
                   <View style={styles.desktopPlateRow}>{expandButton}{plate}</View>
                 ) : plate}
-                <View style={[styles.offerSummary, !compactLayout && styles.offerSummaryWide, wideListingCards && styles.offerSummaryDesktop, compactLayout && styles.offerSummaryCompact]}>
+                <View testID="offer-summary" style={[styles.offerSummary, !compactLayout && styles.offerSummaryWide, wideListingCards && styles.offerSummaryDesktop, compactLayout && styles.offerSummaryCompact]}>
                   {(wideListingCards || !hasOwnerChat) && <View style={styles.offerPriceRow}>{wideListingCards && !desktopWebCards && expandButton}{price}{wideListingCards && ownerChat}</View>}
                   {(!wideListingCards || desktopWebCards) && <Text allowFontScaling={false} numberOfLines={1} style={styles.offerDate}>{formatListingDate(item.publishedAt ?? item.createdAt).split(",")[0]}</Text>}
                 </View>
@@ -4374,6 +4385,16 @@ const createStyles = (theme:Theme) => StyleSheet.create({
   listContainer: { alignSelf: "center", maxWidth: 1360, width: "100%" },
   compactOfferList: { gap: 14, paddingTop: 4, backgroundColor: "transparent", borderRadius: 0, overflow: "visible" },
   offerShell: { borderColor: theme.border, borderWidth: 1, borderRadius: 18, backgroundColor: theme.surface, overflow: "hidden" },
+  glassShell: {
+    borderRadius: 20, backgroundColor: theme.surface + "CA", borderColor: theme.muted + "69",
+    borderTopColor: "#E2E9FF8A", borderBottomColor: theme.info + "61", paddingLeft: 4,
+  },
+  glassReflection: { ...StyleSheet.absoluteFillObject, width: "100%", height: "100%" },
+  glassArrowButton: {
+    width: 25, height: 25, borderRadius: 13, alignItems: "center", justifyContent: "center",
+    backgroundColor: "#FFFFFF22", borderWidth: 1, borderColor: theme.muted + "66", borderTopColor: "#FFFFFFAB",
+  },
+  glassArrow: { width: 7, height: 7, borderRightWidth: 1.6, borderBottomWidth: 1.6, borderColor: theme.text },
   offerShellDesktop: { flexDirection: "column", alignItems: "stretch", flex: 1 },
   compactOfferListMobile: { gap: 10 },
   offerRowCompact: { width: "100%", minWidth: 0, minHeight: 66, paddingVertical: 8 },
