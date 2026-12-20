@@ -3340,7 +3340,7 @@ export default function HomeScreen() {
             </Pressable>
           );
           const plate = (
-            <Pressable accessibilityRole="button" accessibilityLabel={`Открыть объявление ${item.value}`} onPress={() => setSelectedPlate(item)} style={[styles.offerPlate, wideListingCards && !desktopWebCards && styles.offerPlateDesktop, item.vehicle === "motorcycle" && styles.offerPlateMotorcycle, compactLayout && { flex: 0, flexBasis: "auto", flexShrink: 0, width: item.vehicle === "motorcycle" ? Math.min(compactOfferPlateWidth, 160) : compactOfferPlateWidth, height: item.vehicle === "motorcycle" ? Math.min(compactOfferPlateWidth, 160) * 3 / 4 : compactOfferPlateWidth * 112 / 520, minHeight: 0 }]}>
+            <Pressable accessibilityRole="button" accessibilityLabel={`Открыть объявление ${item.value}`} onPress={() => setSelectedPlate(item)} style={[styles.offerPlate, wideListingCards && !desktopWebCards && styles.offerPlateDesktop, item.vehicle === "motorcycle" && styles.offerPlateMotorcycle, compactLayout && Platform.OS !== "web" && { flex: 0, flexBasis: "auto", flexShrink: 0, width: item.vehicle === "motorcycle" ? Math.min(compactOfferPlateWidth, 160) : compactOfferPlateWidth, height: item.vehicle === "motorcycle" ? Math.min(compactOfferPlateWidth, 160) * 3 / 4 : compactOfferPlateWidth * 112 / 520, minHeight: 0 }]}>
               <PlateFace leftLetter={item.leftLetter} digits={item.digits} rightLetters={item.rightLetters} region={item.region.split(" · ")[1] ?? ""} vehicle={item.vehicle} />
             </Pressable>
           );
